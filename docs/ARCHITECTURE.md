@@ -1,0 +1,86 @@
+# ARCHITECTURE: PomoBar
+
+## Visão geral
+
+Swift Package Manager com um alvo executável. Sem Xcode. O `.app` é montado por um script shell que pega o binário compilado, coloca dentro da estrutura de bundle do macOS, adiciona o `Info.plist` e faz uma assinatura ad-hoc.
+
+## Estrutura de pastas
+
+```
+PomoBar/
+├── Package.swift
+├── Sources/
+│   └── PomoBar/
+│       ├── PomoBarApp.swift          # @main, MenuBarExtra
+│       ├── PomodoroEngine.swift   # lógica pura do timer (sem UI)
+│       ├── TimerViewModel.swift   # ObservableObject que liga engine e UI
+│       ├── MenuBarLabel.swift     # o que aparece na barra (ícone + mm:ss)
+│       ├── MenuContent.swift      # conteúdo do menu (play, reset, etc.)
+│       └── Notifier.swift         # notificações + som
+├── Tests/
+│   └── PomoBarTests/
+│       └── PomodoroEngineTests.swift
+├── Resources/
+│   └── Info.plist
+├── scripts/
+│   ├── build-app.sh               # gera PomoBar.app em ./dist
+│   └── install.sh                 # copia para /Applications
+├── docs/
+│   ├── SPEC.md
+│   ├── ARCHITECTURE.md
+│   ├── PROMPTS.md
+│   └── DEVLOG.md
+├── CLAUDE.md
+├── README.md
+└── LICENSE
+```
+
+## Camadas
+
+### 1. `PomodoroEngine` (lógica pura)
+
+- `struct` ou `final class` sem nenhum import de SwiftUI/AppKit (só `Foundation`).
+- Estado: fase atual (`focus` / `shortBreak`), status (`idle` / `running` / `paused`), data de término (`endDate`) quando rodando, tempo restante congelado quando pausado, pomodoros concluídos.
+- Operações: `start(now:)`, `pause(now:)`, `reset()`, `skip()`, `remainingTime(now:)`, `tick(now:)` (detecta fim de fase e avança).
+- Recebe `now: Date` como parâmetro em vez de chamar `Date()` dentro. Isso deixa a lógica determinística e testável.
+
+**Por que data de término e não contador?** Um contador que decrementa a cada segundo acumula atraso e quebra quando o Mac dorme. Calculando `endDate - now`, o tempo é sempre correto.
+
+### 2. `TimerViewModel` (ponte)
+
+- `@MainActor final class` com `ObservableObject` (ou `@Observable` se o alvo for macOS 14+).
+- Dono do `PomodoroEngine` e de um único `Timer` de 1 segundo, com `tolerance` configurada (ex.: 0.2s) para o macOS agrupar wakeups e economizar energia.
+- O `Timer` só existe enquanto o status é `running`. Pausado ou parado: nenhum timer ativo, CPU zero.
+- Publica o texto formatado (`mm:ss`) e a fase atual para a UI.
+- Chama o `Notifier` quando o engine indica que uma fase terminou.
+
+### 3. UI (SwiftUI)
+
+- `MenuBarExtra` com estilo `.menu` (menu nativo, mais leve que `.window`).
+- O label é um `HStack` com `Image(systemName:)` + `Text` usando `.monospacedDigit()`.
+- O conteúdo do menu é composto por `Button`s simples e `Divider`s.
+
+### 4. `Notifier`
+
+- Pede permissão de notificação no primeiro uso.
+- Dispara notificação local imediata no fim de cada fase.
+- Toca um som do sistema (ex.: `NSSound(named: "Glass")`).
+- Observação: `UserNotifications` só funciona com o app rodando como bundle `.app` com `CFBundleIdentifier`. Rodando com `swift run`, a notificação pode falhar; nesse caso, apenas registre no log e siga.
+
+## Info.plist (pontos essenciais)
+
+- `CFBundleIdentifier`: ex. `com.douglasjtds.pomobar`.
+- `CFBundleExecutable`: `PomoBar`.
+- `LSUIElement`: `true` (sem ícone no Dock).
+- `LSMinimumSystemVersion`: `13.0`.
+
+## Build e distribuição
+
+- `swift build -c release` gera o binário otimizado.
+- `scripts/build-app.sh` monta `dist/PomoBar.app/Contents/{MacOS,Resources,Info.plist}` e roda `codesign --force --sign - dist/PomoBar.app` (assinatura ad-hoc, suficiente para uso local).
+- Sem notarização nem Developer ID nesta fase. Quem baixar do GitHub vai precisar liberar o app em Ajustes > Privacidade e Segurança; documentar isso no README.
+
+## Testes
+
+- Testes focados no `PomodoroEngine`, que é onde está a lógica.
+- Atenção: com apenas as Command Line Tools, o `XCTest` pode não estar disponível. Verifique se `swift test` funciona. Se não funcionar, tente o framework Swift Testing (`import Testing`). Se nenhum funcionar sem Xcode, registre isso no README e mantenha o engine pequeno e fácil de verificar manualmente. Não instale o Xcode por causa disso.

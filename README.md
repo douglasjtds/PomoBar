@@ -2,7 +2,7 @@
 
 A tiny, native macOS menu bar timer for the Pomodoro Technique. Your focus countdown sits next to the clock, visible on top of whatever you're working on, and costs your Mac almost nothing.
 
-> **Status:** in development. This is a *build to learn* project: I'm using it to learn Swift and native macOS development, and to replace the phone app I use for Pomodoro sessions today.
+> **Status:** in development, currently at **Step 0: environment check**. This is a *build to learn* project: I'm using it to learn Swift and native macOS development, and to replace the phone app I use for Pomodoro sessions today. See the [progress timeline](#progress).
 
 ## Why
 
@@ -62,6 +62,20 @@ This repo is developed with an AI-assisted workflow, and the documents that guid
 - [`docs/PROMPTS.md`](docs/PROMPTS.md): the step-by-step implementation plan.
 - [`docs/DEVLOG.md`](docs/DEVLOG.md): the build log, with decisions, trade-offs and lessons learned along the way (in Portuguese).
 - [`CLAUDE.md`](CLAUDE.md): rules for the AI agent working on the code.
+
+## Progress
+
+The build follows the steps in [`docs/PROMPTS.md`](docs/PROMPTS.md). Details of each step live in the [build log](docs/DEVLOG.md).
+
+- [x] **Planning:** scope, architecture and docs (2026-12-16)
+- [ ] **Step 0:** environment check, no Xcode *(current)*
+- [ ] **Step 1:** menu bar app skeleton
+- [ ] **Step 2:** Pomodoro engine (pure logic + tests)
+- [ ] **Step 3:** live countdown and controls in the menu bar
+- [ ] **Step 4:** notification and sound when a phase ends
+- [ ] **Step 5:** package as a `.app`
+- [ ] **Step 6:** final README with real measurements
+- [ ] **Step 7:** write-up of the journey
 
 ## Roadmap
 

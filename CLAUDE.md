@@ -54,7 +54,8 @@ O projeto também é vitrine para vagas internacionais: o README e o código pre
 ## Como trabalhar
 
 - Siga as etapas do `docs/PROMPTS.md` em ordem. Não adiante etapas.
-- Ao fim de cada etapa: compile (`swift build`), rode o app, confirme os critérios de aceite da etapa, adicione uma entrada no `docs/DEVLOG.md` e só então faça o commit.
+- Ao fim de cada etapa: compile (`swift build`), rode o app, confirme os critérios de aceite da etapa, adicione uma entrada no `docs/DEVLOG.md`, atualize o progresso no `README.md` e só então faça o commit.
+- Atualizar o progresso no README significa: marcar a etapa concluída com `[x]` e a data (AAAA-MM-DD), mover o marcador *(current)* para a próxima etapa e atualizar a etapa atual na linha de **Status** no topo. Ao concluir todas as etapas do MVP, trocar o status para "v1.0 released" (ou equivalente) e remover o *(current)*.
 - A entrada do DEVLOG registra: o que foi feito, decisões tomadas (e alternativas descartadas), o que foi aprendido de Swift/macOS e números medidos (RAM, CPU, tamanho). Curta, honesta, sem marketing. Inclua problemas e erros: eles rendem as melhores histórias.
 - Se encontrar uma decisão que muda o escopo ou a arquitetura, pare e pergunte.
 - Explique brevemente conceitos novos de Swift/macOS quando aparecerem: o autor vem de TypeScript e C# e está aprendendo.

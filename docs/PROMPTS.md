@@ -4,7 +4,7 @@ Prompts para usar em sequência no agente de código. Uma etapa por sessão (ou 
 
 Antes de qualquer etapa, o agente deve ler `CLAUDE.md`, `docs/SPEC.md` e `docs/ARCHITECTURE.md`.
 
-Regra para todas as etapas: antes do commit, adicionar a entrada da etapa no `docs/DEVLOG.md` (formato definido no próprio arquivo). O commit da etapa inclui o DEVLOG.
+Regra para todas as etapas: antes do commit, adicionar a entrada da etapa no `docs/DEVLOG.md` (formato definido no próprio arquivo) e atualizar a seção **Progress** e a linha de **Status** do `README.md` (regra detalhada no `CLAUDE.md`). O commit da etapa inclui o DEVLOG e o README.
 
 ---
 

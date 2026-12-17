@@ -60,3 +60,25 @@ Formato de cada entrada:
 - `import XCTest` e `import Testing` falharam de cara com `no such module`. `--enable-swift-testing` não resolveu.
 - O melhor: colocar as flags no `Package.swift` (`unsafeFlags` no alvo de teste) **compila e sai com código 0, mas não roda nenhum teste**, nem um teste que falha de propósito. Um falso positivo silencioso. O motivo: o SwiftPM gera um `runner.swift` para o executável de testes, e as flags do alvo de teste não chegam nele, então ele não liga o Swift Testing. Pelas flags da linha de comando, elas valem para todos os alvos e tudo funciona (código de saída 1 quando um teste falha). Lição: sempre conferir um teste que falha antes de confiar num "passou".
 - Aviso inofensivo do linker: o `Testing.framework` foi compilado para macOS 14 e o pacote mira o 13. Como os testes só rodam na minha máquina (macOS 26), tudo bem.
+
+---
+
+## Etapa 1: esqueleto do app na barra de menus (2026-12-17)
+
+**O que foi feito:** `Package.swift` com um alvo executável (macOS 13+, zero dependências), `PomoBarApp.swift` com `@main` e um `MenuBarExtra` mostrando ícone `timer` + `25:00` fixo, menu só com "Sair" (⌘Q). `Resources/Info.plist` com `LSUIElement`, bundle id e versão mínima. `.gitignore` para SPM.
+
+**Decisões (e o que foi descartado):**
+- `swift-tools-version: 5.9`, mesmo com o Swift 6.2 instalado. Mantém o modo de linguagem Swift 5, sem as checagens estritas de concorrência do Swift 6, que seriam ruído agora que estou aprendendo o básico. Dá para subir depois.
+- Estilo `.menu` em vez de `.window`: menu nativo, mais leve que um popover.
+- O `Info.plist` ainda não é usado: com `swift run` não existe bundle `.app`. Ele só entra em jogo na Etapa 5.
+
+**O que aprendi:**
+- `@main` é o `static void Main` do Swift. Num `App` do SwiftUI, o `body` declara *cenas* (janelas, menus), e o SwiftUI cuida do loop de eventos.
+- `MenuBarExtra` tem dois blocos: o conteúdo do menu e o `label:` (o que fica na barra).
+- Um executável solto, sem bundle, já roda sem ícone no Dock: o `lsappinfo` mostra o processo como `BackgroundOnly`.
+- `ps` mostra o RSS (~60 MB), que inclui páginas compartilhadas do sistema. O número que vale (e que o Monitor de Atividade mostra) é o *footprint*, lido com `footprint <pid>`.
+
+**Números:** footprint de 15 MB em build debug, CPU 0% parado, binário debug de 85 KB.
+
+**Perrengues:**
+- O primeiro `screencapture` falhou por falta da permissão de gravação de tela no terminal. Depois de liberada, a captura veio sem o `25:00`: a barra de menus visível estava no segundo monitor. Capturar todos os displays (`screencapture a.png b.png`) resolveu.

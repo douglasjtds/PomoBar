@@ -32,3 +32,31 @@ Formato de cada entrada:
 **Números:** metas definidas: < 30 MB de RAM, ~0% de CPU pausado, .app < 5 MB, zero dependências.
 
 **Perrengues:**
+
+---
+
+## Etapa 0: verificar o ambiente (2026-12-17)
+
+**O que foi feito:** checagem do ambiente sem instalar nada e sem tocar no código do repo. Pacote Swift descartável criado fora do repositório para testar os frameworks de teste, depois apagado.
+
+- `xcode-select -p`: `/Library/Developer/CommandLineTools` (só Command Line Tools, sem Xcode).
+- Swift 6.2.4 (`arm64-apple-macosx26.0`).
+- macOS 26.6.2: `MenuBarExtra` (macOS 13+) suportado com folga.
+
+**Decisões (e o que foi descartado):**
+- Framework de teste: **Swift Testing** (`import Testing`, `@Test`, `#expect`). XCTest descartado porque não existe sem o Xcode.
+- Os testes vão rodar com as flags na linha de comando (provavelmente num `scripts/test.sh` na Etapa 2), não no `Package.swift`. Ver perrengues.
+- Plataforma mínima continua macOS 13 para o app. O pacote precisa declarar `platforms: [.macOS(.v13)]` mesmo só para testes: sem isso, o macro `@Test` não compila (`isolation()` exige macOS 10.15+, e o padrão do SwiftPM é mais antigo).
+
+**O que aprendi:**
+- As Command Line Tools trazem o `Testing.framework` em `/Library/Developer/CommandLineTools/Library/Developer/Frameworks`, mas o compilador não procura lá por padrão.
+- Comando que funciona:
+  `swift test -Xswiftc -F -Xswiftc <dir> -Xlinker -F -Xlinker <dir> -Xlinker -rpath -Xlinker <dir>` (com `<dir>` = o caminho acima). `-F` diz onde procurar frameworks; `-rpath` diz onde o binário de teste acha o framework na hora de rodar.
+- XCTest e Swift Testing são como xUnit/NUnit para C#: o XCTest é o antigo (classes herdando de `XCTestCase`), o Swift Testing é o novo, baseado em macros, com cara de Jest (`@Test func`, `#expect(a == b)`).
+
+**Números:** nenhum ainda (sem app).
+
+**Perrengues:**
+- `import XCTest` e `import Testing` falharam de cara com `no such module`. `--enable-swift-testing` não resolveu.
+- O melhor: colocar as flags no `Package.swift` (`unsafeFlags` no alvo de teste) **compila e sai com código 0, mas não roda nenhum teste**, nem um teste que falha de propósito. Um falso positivo silencioso. O motivo: o SwiftPM gera um `runner.swift` para o executável de testes, e as flags do alvo de teste não chegam nele, então ele não liga o Swift Testing. Pelas flags da linha de comando, elas valem para todos os alvos e tudo funciona (código de saída 1 quando um teste falha). Lição: sempre conferir um teste que falha antes de confiar num "passou".
+- Aviso inofensivo do linker: o `Testing.framework` foi compilado para macOS 14 e o pacote mira o 13. Como os testes só rodam na minha máquina (macOS 26), tudo bem.

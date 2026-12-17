@@ -8,6 +8,11 @@ let package = Package(
         .executableTarget(
             name: "PomoBar",
             path: "Sources/PomoBar"
+        ),
+        .testTarget(
+            name: "PomoBarTests",
+            dependencies: ["PomoBar"],
+            path: "Tests/PomoBarTests"
         )
     ]
 )

@@ -82,3 +82,26 @@ Formato de cada entrada:
 
 **Perrengues:**
 - O primeiro `screencapture` falhou por falta da permissão de gravação de tela no terminal. Depois de liberada, a captura veio sem o `25:00`: a barra de menus visível estava no segundo monitor. Capturar todos os displays (`screencapture a.png b.png`) resolveu.
+
+---
+
+## Etapa 2: engine do Pomodoro (2026-12-17)
+
+**O que foi feito:** `PomodoroEngine.swift`, só com `Foundation`: fases (`focus`, `shortBreak`), status (`idle`, `running`, `paused`), `start/pause/reset/skip/tick/remainingTime`, todas recebendo `now: Date`. 11 testes com Swift Testing, rodados por `scripts/test.sh`. Nada ligado na UI ainda.
+
+**Decisões (e o que foi descartado):**
+- `struct` em vez de `class`. Em Swift, struct é tipo de valor (copiado na atribuição, como `struct` em C#), e métodos que alteram o estado precisam de `mutating`. Para uma lógica pequena e sem identidade, é o mais simples de testar.
+- Durações num `PhaseDurations` com `.standard` (25/5) e injetável pelo `init`. Prepara o modo de debug curto da Etapa 3 sem `if` espalhado no engine.
+- `tick(now:)` devolve `EngineEvent?` (opcional, como `T?` em C#): `nil` se nada aconteceu, `.phaseCompleted(fase)` quando uma fase acaba. A UI decide o que fazer com isso (notificar, tocar som).
+- `skip()` não conta pomodoro; só o fim natural do foco conta.
+- Testes direto no alvo executável com `@testable import PomoBar`, sem criar uma biblioteca separada. Funciona no macOS e mantém a estrutura do ARCHITECTURE.md.
+
+**O que aprendi:**
+- Escrevi os testes antes do engine e confirmei que falhavam pelo motivo certo. Depois, para não cair no falso positivo da Etapa 0, quebrei o engine de propósito (`+= 2`) e vi 2 testes falharem antes de desfazer.
+- `private(set) var` deixa ler de fora e escrever só de dentro, parecido com `{ get; private set; }` do C#.
+- `enum` em Swift pode ter propriedades calculadas (`phase.next`) e valores associados (`.phaseCompleted(Phase)`), bem mais poderoso que enum de C#/TS.
+
+**Números:** 11 testes em ~0,01 s. Build release sem erros.
+
+**Perrengues:**
+- Novo erro com Swift Testing sem Xcode: `no such module '_Testing_Foundation'`. Quando um arquivo importa `Testing` e `Foundation` juntos, o Swift carrega sozinho um módulo-ponte ("cross-import overlay"). As Command Line Tools trazem esse framework sem o módulo Swift dentro. Solução: a flag `-Xfrontend -disable-cross-import-overlays` no `scripts/test.sh`. Custo: perdemos as extensões de Foundation do Swift Testing, que não fazem falta aqui.

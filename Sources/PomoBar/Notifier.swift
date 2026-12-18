@@ -29,9 +29,9 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         didRequestPermission = true
         center?.requestAuthorization(options: [.alert, .sound]) { granted, error in
             if let error {
-                logger.error("Falha ao pedir permissão: \(error.localizedDescription)")
+                logger.error("Falha ao pedir permissão: \(error.localizedDescription, privacy: .public)")
             } else {
-                logger.notice("Permissão de notificação: \(granted ? "concedida" : "negada")")
+                logger.notice("Permissão de notificação: \(granted ? "concedida" : "negada", privacy: .public)")
             }
         }
     }
@@ -51,7 +51,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
         center.add(request) { error in
             if let error {
-                logger.error("Falha ao enviar notificação: \(error.localizedDescription)")
+                logger.error("Falha ao enviar notificação: \(error.localizedDescription, privacy: .public)")
             }
         }
     }

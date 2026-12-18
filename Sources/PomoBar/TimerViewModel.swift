@@ -8,7 +8,7 @@ final class TimerViewModel: ObservableObject {
     @Published private(set) var phase: Phase
     @Published private(set) var status: TimerStatus
     @Published private(set) var remainingText: String
-    @Published private(set) var completedPomodoros: Int
+    @Published private(set) var sessionSummaryText: String
 
     private var engine: PomodoroEngine
     private let notifier = Notifier()
@@ -21,7 +21,7 @@ final class TimerViewModel: ObservableObject {
         phase = engine.phase
         status = engine.status
         remainingText = Self.format(engine.remainingTime(now: Date()))
-        completedPomodoros = engine.completedPomodoros
+        sessionSummaryText = Self.sessionSummary(pomodoros: 0, focusTime: 0)
     }
 
     func toggle() {
@@ -59,7 +59,10 @@ final class TimerViewModel: ObservableObject {
         phase = engine.phase
         status = engine.status
         remainingText = Self.format(engine.remainingTime(now: now))
-        completedPomodoros = engine.completedPomodoros
+        sessionSummaryText = Self.sessionSummary(
+            pomodoros: engine.completedPomodoros,
+            focusTime: engine.completedFocusTime
+        )
         updateTimer()
     }
 
@@ -86,6 +89,22 @@ final class TimerViewModel: ObservableObject {
     nonisolated static func format(_ remaining: TimeInterval) -> String {
         let total = Int(max(0, remaining).rounded(.up))
         return String(format: "%02d:%02d", total / 60, total % 60)
+    }
+
+    /// "Nesta sessão: 3 pomodoros · 1h 15min de foco".
+    nonisolated static func sessionSummary(pomodoros: Int, focusTime: TimeInterval) -> String {
+        let noun = pomodoros == 1 ? "pomodoro" : "pomodoros"
+        return "Nesta sessão: \(pomodoros) \(noun) · \(formatFocusTime(focusTime)) de foco"
+    }
+
+    /// "45 min", "1h", "1h 15min". Abaixo de 1 minuto (só no modo debug curto) mostra segundos.
+    nonisolated static func formatFocusTime(_ time: TimeInterval) -> String {
+        let seconds = Int(time.rounded())
+        if seconds > 0 && seconds < 60 { return "\(seconds) s" }
+        let hours = seconds / 3600
+        let minutes = (seconds % 3600) / 60
+        if hours == 0 { return "\(minutes) min" }
+        return minutes == 0 ? "\(hours)h" : "\(hours)h \(minutes)min"
     }
 
     /// Com POMOBAR_DEBUG_SHORT=1, foco de 10 s, pausa de 5 s e pausa longa de 8 s.

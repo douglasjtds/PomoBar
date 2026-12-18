@@ -45,6 +45,8 @@ struct PomodoroEngine {
     private(set) var phase: Phase = .focus
     private(set) var status: TimerStatus = .idle
     private(set) var completedPomodoros = 0
+    /// Soma da duração dos focos concluídos nesta sessão (pular e resetar não contam).
+    private(set) var completedFocusTime: TimeInterval = 0
 
     // Só existe enquanto roda: o restante é sempre endDate - now (sem drift).
     private var endDate: Date?
@@ -100,6 +102,7 @@ struct PomodoroEngine {
         let finished = phase
         if finished == .focus {
             completedPomodoros += 1
+            completedFocusTime += durations.focus
         }
         advance(focusCompleted: finished == .focus)
         return .phaseCompleted(finished)

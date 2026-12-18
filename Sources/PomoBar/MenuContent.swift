@@ -12,7 +12,7 @@ struct MenuContent: View {
 
         Divider()
 
-        Text("Pomodoros hoje: \(viewModel.completedPomodoros)")
+        Text(viewModel.sessionSummaryText)
 
         Divider()
 

@@ -2,7 +2,7 @@
 
 A tiny, native macOS menu bar timer for the Pomodoro Technique. Your focus countdown sits next to the clock, visible on top of whatever you're working on, and costs your Mac almost nothing.
 
-> **Status:** v1.0 released. Now working on optional improvements, currently at **Step 8d: session focus summary**. This is a *build to learn* project: I'm using it to learn Swift and native macOS development, and to replace the phone app I use for Pomodoro sessions today. See the [progress timeline](#progress).
+> **Status:** v1.0 released. Now working on optional improvements, currently at **Step 8c: configurable durations**. This is a *build to learn* project: I'm using it to learn Swift and native macOS development, and to replace the phone app I use for Pomodoro sessions today. See the [progress timeline](#progress).
 
 ## Why
 
@@ -15,7 +15,7 @@ There are plenty of menu bar Pomodoro timers out there. This one is mine, built 
 - 25-minute focus sessions and 5-minute breaks, alternating, with a 15-minute long break after every 4 completed sessions.
 - Live `mm:ss` countdown in the menu bar, with an icon for the current phase.
 - Play / pause, reset and skip from the menu.
-- Counter of completed focus sessions.
+- Session summary in the menu: completed focus sessions and total focus time (resets when the app quits).
 - Native notification and a short sound when a phase ends.
 - No Dock icon, no main window.
 - Keeps accurate time when the Mac sleeps.
@@ -117,8 +117,8 @@ The build follows the steps in [`docs/PROMPTS.md`](docs/PROMPTS.md). Details of 
 Optional improvements after v1.0:
 
 - [x] **Step 8b:** long break every 4 sessions (2026-12-18)
-- [ ] **Step 8d:** session focus summary in the menu *(current)*
-- [ ] **Step 8c:** configurable durations
+- [x] **Step 8d:** session focus summary in the menu (2026-12-18)
+- [ ] **Step 8c:** configurable durations *(current)*
 - [ ] **Step 8a:** launch at login
 
 ## Roadmap

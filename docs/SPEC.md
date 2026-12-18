@@ -31,7 +31,7 @@ Um app de barra de menus que mostra o countdown do Pomodoro sempre visível, por
 - **Play / Pause** (um único botão que alterna).
 - **Reset**: volta a fase atual ao tempo cheio, parado.
 - **Pular fase**: vai direto para a próxima fase.
-- Contador de pomodoros concluídos na sessão atual (reseta ao fechar o app).
+- Resumo da sessão numa linha: "Nesta sessão: 3 pomodoros · 1h 15min de foco". Conta só focos concluídos (pular e reiniciar não somam) e zera ao fechar o app.
 - **Sair**.
 
 ### Fim de fase
@@ -47,7 +47,7 @@ Um app de barra de menus que mostra o countdown do Pomodoro sempre visível, por
 ## Fora do escopo (não implementar)
 
 - Lista de tarefas ou projetos.
-- Estatísticas, histórico de dias anteriores, gráficos (a única exceção é o resumo do dia, ver abaixo).
+- Estatísticas, histórico, gráficos. A única exceção é a linha de resumo da sessão no menu: sem persistência, sem dias anteriores.
 - Contas, login, sincronização, nuvem.
 - Sons customizados, temas, música ambiente.
 - Versão para iOS, Windows ou Linux.
@@ -59,7 +59,6 @@ Um app de barra de menus que mostra o countdown do Pomodoro sempre visível, por
 - Iniciar automaticamente com o macOS (login item).
 - Atalho de teclado global para play/pause.
 - Opção de iniciar a próxima fase automaticamente.
-- Resumo do dia: tempo total de foco ao lado do contador de pomodoros ("Pomodoros hoje: 2 · 50 min"), persistido só para o dia atual e zerado na virada do dia. Sem histórico.
 
 ## Decisões em aberto
 

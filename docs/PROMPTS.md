@@ -185,9 +185,3 @@ Troque a linha "Pomodoros hoje: N" do menu por um resumo da sessão: "Nesta sess
 ```
 Permita escolher duração de foco e pausa por um submenu com opções fixas (ex.: foco 25/50, pausa 5/10), salvando em UserDefaults. Sem janela de preferências.
 ```
-
-### 8d: Resumo do dia
-
-```
-Mostre o tempo total de foco do dia ao lado do contador que já existe no menu, na mesma linha: "Pomodoros hoje: 2 · 50 min". Conta só focos concluídos (pular ou reiniciar no meio não soma). Persista em UserDefaults três valores: a data do dia, o número de focos e o total de segundos de foco, para o resumo sobreviver ao fechar o app; quando a data mudar, zere tudo. Coloque a lógica num tipo pequeno e testável (ex.: DailyStats), separado do engine, e escreva testes para: somar um foco, virar o dia e formatar o tempo (ex.: "50 min", "1h 40min"). Sem histórico de dias anteriores, sem gráficos. Atualize o docs/SPEC.md.
-```

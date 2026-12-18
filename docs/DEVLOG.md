@@ -131,3 +131,27 @@ Formato de cada entrada:
 
 **Perrengues:**
 - Tentei validar o menu automaticamente (AppleScript e controle de tela), mas o terminal não tem permissão de Acessibilidade. Os critérios de aceite foram conferidos na mão, o que no fim foi mais rápido.
+
+---
+
+## Etapa 4: notificação e som no fim da fase (2026-12-17)
+
+**O que foi feito:** `Notifier.swift`: no fim de cada fase toca o som "Glass" do sistema e manda uma notificação nativa ("Foco concluído" / "Hora da pausa de 5 minutos", "Pausa concluída" / "Bora voltar ao foco"). A permissão é pedida no primeiro play, não ao abrir o app. O `TimerViewModel` chama o `Notifier` quando o `tick` do engine devolve `.phaseCompleted`. 2 testes novos para os textos (16 no total).
+
+**Decisões (e o que foi descartado):**
+- Sem bundle identifier (binário solto, `swift run`), o `Notifier` nem chama `UNUserNotificationCenter.current()`: só isso já derruba o app com uma exceção. Ele checa `Bundle.main.bundleIdentifier` antes e, se for `nil`, toca só o som e registra no log.
+- O som vem do `NSSound`, não da notificação. Assim ele toca mesmo sem permissão ou sem bundle, e a notificação vai sem som para não tocar duas vezes.
+- Delegate `willPresent` devolvendo `.banner`: sem ele, o macOS esconde o banner quando o app está ativo (por exemplo, com o menu aberto).
+- Log com `os.Logger` em vez de `print`: aparece no Console.app e no `log stream`, filtrável pelo subsystem.
+- Textos fixos como pede a etapa ("pausa de 5 minutos"), mesmo no modo debug curto. Derivar da duração seria mais correto, mas é escopo da 8c (durações configuráveis).
+
+**O que aprendi:**
+- O delegate do `UserNotifications` é um protocolo Objective-C, por isso a classe herda de `NSObject`. Os métodos do delegate são `nonisolated` porque o sistema pode chamá-los fora da main thread.
+- `lazy var` só calcula o valor no primeiro acesso, como `Lazy<T>` do C#. Aqui ele adia a checagem do bundle até a primeira vez que o `Notifier` é usado.
+- `if case .phaseCompleted(let phase) = ...` é o pattern matching do Swift para extrair o valor associado de um enum, parecido com `is` + pattern no C#.
+
+**Números:** footprint subiu de 18 MB para **29 MB** (build debug) depois que o som tocou pela primeira vez, provavelmente o áudio do sistema sendo carregado. Fica colado na meta de 30 MB: medir de novo no `.app` de release na Etapa 5. CPU continua 0% parado.
+
+**Perrengues:**
+- O `log stream` falhou com "too many arguments": no zsh, `log` é um comando interno do shell. Rodar `/usr/bin/log` resolveu.
+- Notificação de verdade só dá para validar com o `.app` da Etapa 5. Por enquanto, validado o caminho sem bundle: som tocando nas duas fases, linha "Sem bundle identifier" no log e app sem cair.

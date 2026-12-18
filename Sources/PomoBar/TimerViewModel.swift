@@ -11,6 +11,7 @@ final class TimerViewModel: ObservableObject {
     @Published private(set) var completedPomodoros: Int
 
     private var engine: PomodoroEngine
+    private let notifier = Notifier()
     // Só existe enquanto o status é running. Pausado ou parado: nil, CPU zero.
     private var timer: Timer?
 
@@ -28,6 +29,7 @@ final class TimerViewModel: ObservableObject {
         if engine.status == .running {
             engine.pause(now: now)
         } else {
+            notifier.requestPermissionIfNeeded()
             engine.start(now: now)
         }
         refresh(now: now)
@@ -45,8 +47,8 @@ final class TimerViewModel: ObservableObject {
 
     private func tick() {
         let now = Date()
-        if engine.tick(now: now) != nil {
-            // Etapa 4: avisar o Notifier aqui.
+        if case .phaseCompleted(let phase) = engine.tick(now: now) {
+            notifier.phaseCompleted(phase)
         }
         refresh(now: now)
     }

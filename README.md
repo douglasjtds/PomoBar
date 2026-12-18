@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/icon.png" width="128" alt="PomoBar icon"></p>
+
 # PomoBar
 
 A tiny, native macOS menu bar timer for the Pomodoro Technique. Your focus countdown sits next to the clock, visible on top of whatever you're working on, and costs your Mac almost nothing.
@@ -31,7 +33,7 @@ There are plenty of menu bar Pomodoro timers out there. This one is mine, built 
 | Memory | < 30 MB | 19 MB at launch, ~27 MB after the menu is first opened |
 | CPU while paused | ~0% | 0% (no timer exists while paused) |
 | CPU while running | < 5% on average | ~4% with the menu closed, ~1% with it open |
-| App size | < 5 MB | 152 KB |
+| App size | < 5 MB | 1.0 MB (about 900 KB of it is the app icon) |
 | Third-party dependencies | 0 | 0 |
 
 Measured on the release build, macOS 26, Apple Silicon, two displays, with Activity Monitor, `top` and `footprint`.

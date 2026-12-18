@@ -293,3 +293,27 @@ Entre a Etapa 5 e a 6. Medindo o build de release para a tabela final, a CPU com
 **Perrengues:**
 - Descobri só nesta etapa que havia um commit meu de ontem com outra versão da 8d, e que eu tinha criado uma segunda 8d no PROMPTS sem perceber. Lição: antes de adicionar uma etapa, procurar no arquivo se ela já existe.
 - Sabotagem de conferência: fiz o `skip` somar tempo de foco e o teste `skipAndResetDoNotAddFocusTime` falhou, como devia.
+
+---
+
+## Ícone do app (2026-12-18)
+
+**O que foi feito:** o app ganhou ícone. `scripts/make-icon.swift` desenha um tomate com folhas e um mostrador de progresso usando CoreGraphics, renderiza os 10 PNGs do iconset (16 a 1024 px) e chama o `iconutil` para gerar `Resources/AppIcon.icns`. O `build-app.sh` copia o `.icns` para `Contents/Resources/` e o `Info.plist` aponta para ele com `CFBundleIconFile`. Resolve o ícone em branco das notificações, registrado em aberto na etapa 8b.
+
+**Decisões (e o que foi descartado):**
+- Gerei uma imagem de referência com IA, mas não usei a PNG direto: ela vinha com fundo cinza fora do squircle (sem transparência) e com o texto "POMOBAR", ilegível em 16 e 32 px. Redesenhei em código, inspirado nela.
+- Sem texto no ícone, como recomenda a Apple: o nome já aparece embaixo do ícone no Finder.
+- Segui o grid de ícones do macOS (Big Sur em diante): corpo de 824 px dentro de um canvas de 1024, cantos arredondados, sombra embaixo e margem transparente.
+- Nos tamanhos abaixo de 64 px as marcações do mostrador somem e o arco fica mais grosso: detalhe fino vira ruído em 16 px.
+- O `.icns` gerado é commitado. O build não depende de rodar o script; só quem mudar o desenho roda `swift scripts/make-icon.swift`.
+
+**O que aprendi:**
+- Um arquivo `.swift` solto roda como script (`swift arquivo.swift`), com acesso a CoreGraphics e ImageIO, sem entrar no target do SwiftPM. Bom substituto para um script Python com Pillow, sem dependência nenhuma.
+- No CoreGraphics a origem fica no canto inferior esquerdo e o y cresce para cima, ao contrário do canvas do HTML.
+- Sombra e gradiente não se combinam numa única pintura: desenho a forma com sombra e depois pinto o gradiente por cima com a forma como `clip`.
+- `iconutil` é o conversor oficial de `.iconset` (pasta com nomes fixos, `icon_16x16@2x.png` etc.) para `.icns`, e vem nas Command Line Tools.
+
+**Números:** `AppIcon.icns` com ~900 KB (o PNG de 1024 px sozinho tem ~440 KB por causa dos gradientes). O `.app` foi de ~150 KB para 1,0 MB, ainda bem abaixo da meta de 5 MB.
+
+**Perrengues:**
+- O Finder guarda cache de ícones: se o ícone antigo (em branco) continuar aparecendo depois de reinstalar, `touch /Applications/PomoBar.app` força a atualização.

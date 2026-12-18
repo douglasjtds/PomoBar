@@ -182,3 +182,37 @@ Formato de cada entrada:
 **Perrengues:**
 - O `open` de um bundle com o mesmo bundle id do app instalado reaproveita a permissão de notificação já dada: o pedido só aparece uma vez por bundle id.
 - Testes do app instalado dependem de clicar no menu, e o terminal não tem permissão de Acessibilidade. Os testes de clique foram manuais.
+
+---
+
+## Investigação: CPU com o timer rodando (2026-12-17)
+
+Entre a Etapa 5 e a 6. Medindo o build de release para a tabela final, a CPU com o timer rodando deu até 76%, muito longe da meta de < 1%.
+
+**O que foi feito:** investigação antes de qualquer correção. `sample` do processo rodando, protótipos descartáveis (fora do repo) comparando APIs, e medições repetidas com `top` em cenários controlados (menu fechado, menu aberto, ciclo completo em modo curto). Nenhuma mudança de código no fim.
+
+**Decisões (e o que foi descartado):**
+- Mantive o `MenuBarExtra` do SwiftUI. Um protótipo com `NSStatusItem` (AppKit) gasta ~2% contra ~4%, mas trocar mudaria a arquitetura e o "SwiftUI primeiro" do projeto por 2 pontos percentuais.
+- Descartei isolar o menu do texto que muda a cada segundo. A hipótese era que o menu aberto custava caro; medido, o menu aberto custa ~1%, menos que fechado. E com o menu fechado o ganho foi de 4% para 3,6%, dentro do ruído. Sem causa provada, sem mudança.
+- Meta de CPU rodando revisada de < 1% para < 5% na SPEC e no README. Parado continua 0%, porque o timer nem existe.
+
+**O que aprendi:**
+- Pelo `sample`, o nosso código nem aparece. O custo está no AppKit redesenhando o item da barra como bitmap ("réplica", `NSStatusItem _updateReplicants`), uma vez por monitor (uso dois), e no SwiftUI reavaliando a cena a cada segundo.
+- Esse redesenho é o piso do macOS 26: até um item AppKit só com texto, sem ícone, mudando uma vez por segundo, gasta ~1,5%. Largura fixa não muda nada.
+- Com o menu aberto o AppKit pula o redesenho da barra (`_updateReplicantsUnlessMenuIsTracking`), por isso o menu aberto sai mais barato.
+
+**Números (release, timer rodando, dois monitores):**
+
+| Cenário | CPU | Memória |
+|---|---|---|
+| Parado | 0% | 19 MB (antes de abrir o menu) |
+| Rodando, menu fechado | ~4% | ~27 MB |
+| Rodando, menu aberto | ~1% | ~27 MB |
+| Primeiro clique no menu | pico de 12% | sobe de 19 para 28 MB |
+| Protótipo AppKit / AppKit só texto | ~2% / ~1,5% | 15 MB |
+
+**Perrengues:**
+- Os 76% não se repetiram. Vieram de uma medição com `ps` a cada segundo; com `top`, no mesmo cenário, o máximo foi 12%. Não consegui provar por que o `ps` mostrou aquilo. Lição: medir sempre com a mesma ferramenta e reproduzir antes de acreditar num número.
+- Correção da Etapa 4 e da 5: o pulo de memória **não** é o áudio. Ele acontece na primeira vez que o menu abre (o SwiftUI monta o menu), antes de qualquer som. Depois fica estável em ~27 MB, abaixo da meta de 30 MB.
+- Um protótipo deu 0% de CPU e quase virou conclusão. Era um teste quebrado: o label nem estava atualizando. Só acreditei no número depois de provar, com um log no `body`, que o label redesenhava a cada segundo.
+- O `awk` do macOS (BSD) não tem `strftime`: o primeiro gravador de medições falhou em silêncio no começo de um teste.

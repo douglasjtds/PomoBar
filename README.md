@@ -28,7 +28,7 @@ There are plenty of menu bar Pomodoro timers out there. This one is mine, built 
 |---|---|
 | Memory | < 30 MB |
 | CPU while paused | ~0% |
-| CPU while running | < 1% on average |
+| CPU while running | < 5% on average |
 | App size | < 5 MB |
 | Third-party dependencies | 0 |
 

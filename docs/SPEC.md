@@ -71,6 +71,6 @@ Um app de barra de menus que mostra o countdown do Pomodoro sempre visível, por
 |---|---|
 | RAM em uso | < 30 MB |
 | CPU pausado | ~0% |
-| CPU rodando | < 1% em média |
+| CPU rodando | < 5% em média (o próprio macOS gasta ~1,5% para redesenhar um item da barra que muda a cada segundo; ver DEVLOG) |
 | Tamanho do .app | < 5 MB |
 | Dependências externas | 0 |

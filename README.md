@@ -22,9 +22,7 @@ There are plenty of menu bar Pomodoro timers out there. This one is mine, built 
 
 **Out of scope on purpose:** task lists, statistics, accounts, sync, cloud. It's a timer.
 
-<!-- Screenshot: add docs/screenshot.png and uncomment the line below.
-![PomoBar in the menu bar](docs/screenshot.png)
--->
+![PomoBar in the menu bar, with the menu open during a focus session](docs/screenshot.png)
 
 ## Lightweight by design
 

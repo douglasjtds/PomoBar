@@ -224,7 +224,7 @@ Entre a Etapa 5 e a 6. Medindo o build de release para a tabela final, a CPU com
 **O que foi feito:** README em inglês atualizado com o estado real: status "MVP working (v0.1.0)", tabela de metas com uma coluna de números medidos, seção de build e instalação com os comandos dos scripts, como liberar o app no Gatekeeper, comandos de desenvolvimento (modo curto, testes) e como desinstalar. Os comandos do README foram rodados antes do commit.
 
 **Decisões (e o que foi descartado):**
-- Screenshot ficou como placeholder (comentário no README apontando para `docs/screenshot.png`). Tentei capturar só o item do PomoBar pela lista de janelas, mas no macOS 26 o item da barra é desenhado por um processo do sistema e não aparece como janela do app. Descartei capturar a barra inteira: mostraria os outros itens da minha barra.
+- Screenshot tirado à mão (⌘⇧4) com o menu aberto. Tentei antes capturar só o item do PomoBar pela lista de janelas, mas no macOS 26 o item da barra é desenhado por um processo do sistema e não aparece como janela do app. Descartei capturar a barra inteira: mostraria os outros itens da minha barra.
 - Seção do Gatekeeper separa os dois casos. Quem compila pelos scripts não passa pelo Gatekeeper, porque ele só checa arquivos com a marca de quarentena, que o macOS põe em downloads. Quem recebe o `.app` baixado precisa de "Abrir Mesmo Assim" em Ajustes > Privacidade e Segurança, ou de `xattr -dr com.apple.quarantine`.
 - A tabela explica por que a meta de CPU rodando mudou de < 1% para < 5%, com link para a investigação no DEVLOG, em vez de só trocar o número.
 

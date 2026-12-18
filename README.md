@@ -2,7 +2,7 @@
 
 A tiny, native macOS menu bar timer for the Pomodoro Technique. Your focus countdown sits next to the clock, visible on top of whatever you're working on, and costs your Mac almost nothing.
 
-> **Status:** in development, currently at **Step 6: final README with real measurements**. This is a *build to learn* project: I'm using it to learn Swift and native macOS development, and to replace the phone app I use for Pomodoro sessions today. See the [progress timeline](#progress).
+> **Status:** MVP working (v0.1.0), currently at **Step 7: write-up of the journey**. This is a *build to learn* project: I'm using it to learn Swift and native macOS development, and to replace the phone app I use for Pomodoro sessions today. See the [progress timeline](#progress).
 
 ## Why
 
@@ -22,17 +22,23 @@ There are plenty of menu bar Pomodoro timers out there. This one is mine, built 
 
 **Out of scope on purpose:** task lists, statistics, accounts, sync, cloud. It's a timer.
 
+<!-- Screenshot: add docs/screenshot.png and uncomment the line below.
+![PomoBar in the menu bar](docs/screenshot.png)
+-->
+
 ## Lightweight by design
 
-| Metric | Target |
-|---|---|
-| Memory | < 30 MB |
-| CPU while paused | ~0% |
-| CPU while running | < 5% on average |
-| App size | < 5 MB |
-| Third-party dependencies | 0 |
+| Metric | Target | Measured |
+|---|---|---|
+| Memory | < 30 MB | 19 MB at launch, ~27 MB after the menu is first opened |
+| CPU while paused | ~0% | 0% (no timer exists while paused) |
+| CPU while running | < 5% on average | ~4% with the menu closed, ~1% with it open |
+| App size | < 5 MB | 152 KB |
+| Third-party dependencies | 0 | 0 |
 
-Real measurements will replace these targets once the first version is built.
+Measured on the release build, macOS 26, Apple Silicon, two displays, with Activity Monitor, `top` and `footprint`.
+
+The running CPU target started at < 1%. Profiling showed the app's own code barely shows up: most of the cost is macOS redrawing the menu bar item once per second, once per display. Even a bare AppKit status item showing only text costs about 1.5% on this setup. The full investigation is in the [build log](docs/DEVLOG.md).
 
 ## Tech
 
@@ -40,18 +46,51 @@ Real measurements will replace these targets once the first version is built.
 - **Swift Package Manager only. No Xcode.** The app is built with Apple's Command Line Tools and a small shell script that packages the binary into a `.app` bundle.
 - The remaining time is derived from an end date instead of a decrementing counter, so it never drifts and survives sleep.
 - A single 1-second timer that only exists while the countdown is running, with tolerance set so macOS can coalesce wakeups.
+- `UserNotifications` for the end-of-phase alert and `NSSound` for the sound, so the sound still plays if notifications are denied.
+- Unit tests for the timer logic with Swift Testing, run without Xcode.
 
 ## Build and install
 
-Coming with the first working version. It will look roughly like this:
+Requirements: macOS 13+ and the Xcode Command Line Tools (`xcode-select --install`). The full Xcode app is not needed. Developed and tested on macOS 26 with Swift 6.2.
 
 ```bash
 git clone https://github.com/douglasjtds/PomoBar.git
 cd PomoBar
 ./scripts/install.sh
+open /Applications/PomoBar.app
 ```
 
-Requirements: macOS 13+ and the Xcode Command Line Tools (`xcode-select --install`). The full Xcode app is not needed.
+- `scripts/build-app.sh` compiles a release build, assembles `dist/PomoBar.app`, signs it ad hoc and prints its size.
+- `scripts/install.sh` runs the build, quits PomoBar if it's running and replaces `/Applications/PomoBar.app`.
+
+The first time you press Start, macOS asks for permission to show notifications. If you deny it, the sound still plays at the end of each phase.
+
+To uninstall, quit PomoBar from its menu and delete `/Applications/PomoBar.app`.
+
+### Gatekeeper
+
+The app is signed ad hoc and not notarized (that needs a paid Apple Developer account).
+
+- **Built from source with the scripts above:** nothing to do. Gatekeeper only checks apps that carry the quarantine flag, which macOS adds to downloaded files.
+- **Received as a download** (for example, a zipped `.app`): macOS will refuse to open it the first time. Try to open it once, then go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. Alternatively, remove the quarantine flag from the terminal:
+
+  ```bash
+  xattr -dr com.apple.quarantine /Applications/PomoBar.app
+  ```
+
+  Only do this for a copy you trust.
+
+### Development
+
+```bash
+swift build && swift run                # run from the terminal, no bundle
+POMOBAR_DEBUG_SHORT=1 swift run         # 10 s focus, 5 s break, for testing
+./scripts/test.sh                       # unit tests (Swift Testing)
+```
+
+- `POMOBAR_DEBUG_SHORT` only exists in debug builds; the release build doesn't contain it.
+- Notifications need the `.app` bundle: under `swift run` the app only plays the sound and logs why.
+- `scripts/test.sh` exists because the Command Line Tools ship Swift Testing in a folder the compiler doesn't search by default. The [build log](docs/DEVLOG.md) has the details.
 
 ## How this project is built
 
@@ -74,8 +113,8 @@ The build follows the steps in [`docs/PROMPTS.md`](docs/PROMPTS.md). Details of 
 - [x] **Step 3:** live countdown and controls in the menu bar (2026-12-17)
 - [x] **Step 4:** notification and sound when a phase ends (2026-12-17)
 - [x] **Step 5:** package as a `.app` (2026-12-17)
-- [ ] **Step 6:** final README with real measurements *(current)*
-- [ ] **Step 7:** write-up of the journey
+- [x] **Step 6:** final README with real measurements (2026-12-18)
+- [ ] **Step 7:** write-up of the journey *(current)*
 
 ## Roadmap
 

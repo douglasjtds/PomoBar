@@ -216,3 +216,22 @@ Entre a Etapa 5 e a 6. Medindo o build de release para a tabela final, a CPU com
 - Correção da Etapa 4 e da 5: o pulo de memória **não** é o áudio. Ele acontece na primeira vez que o menu abre (o SwiftUI monta o menu), antes de qualquer som. Depois fica estável em ~27 MB, abaixo da meta de 30 MB.
 - Um protótipo deu 0% de CPU e quase virou conclusão. Era um teste quebrado: o label nem estava atualizando. Só acreditei no número depois de provar, com um log no `body`, que o label redesenhava a cada segundo.
 - O `awk` do macOS (BSD) não tem `strftime`: o primeiro gravador de medições falhou em silêncio no começo de um teste.
+
+---
+
+## Etapa 6: README para o GitHub (2026-12-18)
+
+**O que foi feito:** README em inglês atualizado com o estado real: status "MVP working (v0.1.0)", tabela de metas com uma coluna de números medidos, seção de build e instalação com os comandos dos scripts, como liberar o app no Gatekeeper, comandos de desenvolvimento (modo curto, testes) e como desinstalar. Os comandos do README foram rodados antes do commit.
+
+**Decisões (e o que foi descartado):**
+- Screenshot ficou como placeholder (comentário no README apontando para `docs/screenshot.png`). Tentei capturar só o item do PomoBar pela lista de janelas, mas no macOS 26 o item da barra é desenhado por um processo do sistema e não aparece como janela do app. Descartei capturar a barra inteira: mostraria os outros itens da minha barra.
+- Seção do Gatekeeper separa os dois casos. Quem compila pelos scripts não passa pelo Gatekeeper, porque ele só checa arquivos com a marca de quarentena, que o macOS põe em downloads. Quem recebe o `.app` baixado precisa de "Abrir Mesmo Assim" em Ajustes > Privacidade e Segurança, ou de `xattr -dr com.apple.quarantine`.
+- A tabela explica por que a meta de CPU rodando mudou de < 1% para < 5%, com link para a investigação no DEVLOG, em vez de só trocar o número.
+
+**O que aprendi:**
+- Quarentena é um atributo estendido do arquivo (`com.apple.quarantine`), gravado por quem baixa (navegador, AirDrop). Um `.app` gerado localmente não tem, por isso abre direto mesmo sem notarização.
+
+**Números:** os da tabela do README: 152 KB de `.app`, 19 MB ao abrir e ~27 MB depois do primeiro menu, 0% parado, ~4% rodando com o menu fechado.
+
+**Perrengues:**
+- Nenhum novo nesta etapa. O trabalho pesado de medição foi feito na investigação de CPU, entre a Etapa 5 e esta.

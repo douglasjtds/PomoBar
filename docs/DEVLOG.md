@@ -155,3 +155,30 @@ Formato de cada entrada:
 **Perrengues:**
 - O `log stream` falhou com "too many arguments": no zsh, `log` é um comando interno do shell. Rodar `/usr/bin/log` resolveu.
 - Notificação de verdade só dá para validar com o `.app` da Etapa 5. Por enquanto, validado o caminho sem bundle: som tocando nas duas fases, linha "Sem bundle identifier" no log e app sem cair.
+
+---
+
+## Etapa 5: empacotar como .app (2026-12-17)
+
+**O que foi feito:** `scripts/build-app.sh` (compila em release, monta `dist/PomoBar.app` com `Contents/MacOS`, `Contents/Resources` e `Info.plist`, assina ad-hoc e imprime o tamanho) e `scripts/install.sh` (roda o build, fecha o PomoBar se estiver aberto e substitui o `/Applications/PomoBar.app`). App aberto pelo Finder, sem ícone no Dock, notificação aparecendo de verdade.
+
+**Decisões (e o que foi descartado):**
+- O bundle é recriado do zero a cada build (`rm -rf` antes), para não sobrar arquivo de build antigo.
+- O caminho do binário vem de `swift build -c release --show-bin-path`, em vez de fixar `.build/release`, que muda conforme a arquitetura.
+- Assinatura ad-hoc (`codesign --sign -`): sem certificado, só para rodar nesta máquina. Notarização e Developer ID ficaram de fora (custam conta paga da Apple e não fazem falta para um projeto de estudo).
+- Para testar a notificação sem esperar 25 minutos, montei um bundle de teste fora do repo com o binário de **debug** e abri com `open --env POMOBAR_DEBUG_SHORT=1`. O release continua sem o modo curto, como manda a Etapa 3.
+
+**O que aprendi:**
+- Um `.app` é só uma pasta com estrutura fixa. O Finder mostra como um arquivo, mas `ls PomoBar.app/Contents` mostra tudo.
+- O linker do Swift já assina ad-hoc os binários arm64 sozinho (por isso o `codesign` avisa "replacing existing signature"). Mesmo assim, o bundle precisa ser assinado como um todo depois de montado, senão a assinatura não cobre o `Info.plist`.
+- `lsappinfo` confirma o efeito do `LSUIElement`: o app aparece como `type="UIElement"`, sem Dock e sem menu de app.
+- O `os.Logger` esconde valores interpolados como `<private>` por padrão. Para coisas não sensíveis (concedida/negada, mensagem de erro) é preciso marcar `privacy: .public`. Corrigido num commit à parte.
+
+**Números:**
+- `.app`: **152 KB** (meta < 5 MB). Binário de release: 141 KB.
+- Footprint do `.app` de release parado: **19 MB** (meta < 30 MB). CPU 0% parado.
+- Depois de tocar o som (bundle de debug): 27 MB, contra 29 MB do binário solto na Etapa 4. O pulo vem do áudio do sistema carregado na primeira vez. Falta medir o release depois de uma fase completa: fica para os números finais da Etapa 6.
+
+**Perrengues:**
+- O `open` de um bundle com o mesmo bundle id do app instalado reaproveita a permissão de notificação já dada: o pedido só aparece uma vez por bundle id.
+- Testes do app instalado dependem de clicar no menu, e o terminal não tem permissão de Acessibilidade. Os testes de clique foram manuais.

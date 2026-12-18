@@ -2,7 +2,7 @@
 
 A tiny, native macOS menu bar timer for the Pomodoro Technique. Your focus countdown sits next to the clock, visible on top of whatever you're working on, and costs your Mac almost nothing.
 
-> **Status:** in development, currently at **Step 5: package as a `.app`**. This is a *build to learn* project: I'm using it to learn Swift and native macOS development, and to replace the phone app I use for Pomodoro sessions today. See the [progress timeline](#progress).
+> **Status:** in development, currently at **Step 6: final README with real measurements**. This is a *build to learn* project: I'm using it to learn Swift and native macOS development, and to replace the phone app I use for Pomodoro sessions today. See the [progress timeline](#progress).
 
 ## Why
 
@@ -73,8 +73,8 @@ The build follows the steps in [`docs/PROMPTS.md`](docs/PROMPTS.md). Details of 
 - [x] **Step 2:** Pomodoro engine (pure logic + tests) (2026-12-17)
 - [x] **Step 3:** live countdown and controls in the menu bar (2026-12-17)
 - [x] **Step 4:** notification and sound when a phase ends (2026-12-17)
-- [ ] **Step 5:** package as a `.app` *(current)*
-- [ ] **Step 6:** final README with real measurements
+- [x] **Step 5:** package as a `.app` (2026-12-17)
+- [ ] **Step 6:** final README with real measurements *(current)*
 - [ ] **Step 7:** write-up of the journey
 
 ## Roadmap

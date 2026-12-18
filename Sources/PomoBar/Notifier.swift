@@ -36,12 +36,12 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    func phaseCompleted(_ phase: Phase) {
+    func phaseCompleted(_ finished: Phase, next: Phase, durations: PhaseDurations) {
         // O som toca sempre, mesmo sem permissão ou sem bundle.
         NSSound(named: "Glass")?.play()
 
         guard let center else { return }
-        let message = Self.message(for: phase)
+        let message = Self.message(finished: finished, next: next, durations: durations)
         let content = UNMutableNotificationContent()
         content.title = message.title
         content.body = message.body
@@ -56,11 +56,28 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    nonisolated static func message(for phase: Phase) -> (title: String, body: String) {
-        switch phase {
-        case .focus: return ("Foco concluído", "Hora da pausa de 5 minutos")
-        case .shortBreak: return ("Pausa concluída", "Bora voltar ao foco")
+    nonisolated static func message(
+        finished: Phase, next: Phase, durations: PhaseDurations
+    ) -> (title: String, body: String) {
+        switch finished {
+        case .focus:
+            // O texto vem da duração real, não de um "5 minutos" fixo.
+            let breakName = next == .longBreak ? "pausa longa" : "pausa"
+            let length = describe(durations.duration(of: next))
+            return ("Foco concluído", "Hora da \(breakName) de \(length)")
+        case .shortBreak:
+            return ("Pausa concluída", "Bora voltar ao foco")
+        case .longBreak:
+            return ("Pausa longa concluída", "Bora voltar ao foco")
         }
+    }
+
+    /// "5 minutos", "1 minuto" ou, no modo debug curto, "8 segundos".
+    nonisolated static func describe(_ duration: TimeInterval) -> String {
+        let seconds = Int(duration.rounded())
+        guard seconds >= 60 else { return "\(seconds) segundos" }
+        let minutes = seconds / 60
+        return minutes == 1 ? "1 minuto" : "\(minutes) minutos"
     }
 
     // Por padrão o macOS não mostra o banner se o app está ativo (ex.: menu aberto).

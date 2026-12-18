@@ -6,13 +6,7 @@ import Foundation
 enum Phase: Equatable {
     case focus
     case shortBreak
-
-    var next: Phase {
-        switch self {
-        case .focus: return .shortBreak
-        case .shortBreak: return .focus
-        }
-    }
+    case longBreak
 }
 
 enum TimerStatus: Equatable {
@@ -28,6 +22,8 @@ enum EngineEvent: Equatable {
 struct PhaseDurations: Equatable {
     var focus: TimeInterval
     var shortBreak: TimeInterval
+    // Valor padrão: quem não passa a pausa longa no init fica com 15 min.
+    var longBreak: TimeInterval = 15 * 60
 
     static let standard = PhaseDurations(focus: 25 * 60, shortBreak: 5 * 60)
 
@@ -35,11 +31,15 @@ struct PhaseDurations: Equatable {
         switch phase {
         case .focus: return focus
         case .shortBreak: return shortBreak
+        case .longBreak: return longBreak
         }
     }
 }
 
 struct PomodoroEngine {
+    /// A cada quantos pomodoros concluídos vem a pausa longa.
+    static let longBreakInterval = 4
+
     let durations: PhaseDurations
 
     private(set) var phase: Phase = .focus
@@ -91,8 +91,7 @@ struct PomodoroEngine {
 
     /// Vai para a próxima fase sem contar pomodoro.
     mutating func skip() {
-        phase = phase.next
-        reset()
+        advance(focusCompleted: false)
     }
 
     /// Chamado pelo timer da UI. Se a fase acabou, avança e devolve o evento.
@@ -102,7 +101,21 @@ struct PomodoroEngine {
         if finished == .focus {
             completedPomodoros += 1
         }
-        skip()
+        advance(focusCompleted: finished == .focus)
         return .phaseCompleted(finished)
+    }
+
+    /// Escolhe a próxima fase e a deixa parada (idle). Só um foco concluído
+    /// pode levar à pausa longa: pular o foco nunca conta.
+    private mutating func advance(focusCompleted: Bool) {
+        switch phase {
+        case .focus:
+            let isLongBreakDue = focusCompleted
+                && completedPomodoros % Self.longBreakInterval == 0
+            phase = isLongBreakDue ? .longBreak : .shortBreak
+        case .shortBreak, .longBreak:
+            phase = .focus
+        }
+        reset()
     }
 }

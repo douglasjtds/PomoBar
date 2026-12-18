@@ -17,6 +17,7 @@ struct MenuBarLabel: View {
         switch viewModel.phase {
         case .focus: return "brain.head.profile"
         case .shortBreak: return "cup.and.saucer.fill"
+        case .longBreak: return "figure.walk"
         }
     }
 }

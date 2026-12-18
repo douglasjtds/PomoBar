@@ -14,13 +14,15 @@ Um app de barra de menus que mostra o countdown do Pomodoro sempre visível, por
 
 - Fase de **foco**: 25 minutos.
 - Fase de **pausa**: 5 minutos.
-- Os ciclos alternam: foco, pausa, foco, pausa...
+- Fase de **pausa longa**: 15 minutos, a cada 4 pomodoros concluídos (no lugar da pausa curta).
+- Os ciclos alternam: foco, pausa, foco, pausa... e a cada 4 focos concluídos, foco, pausa longa.
+- Pular um foco leva sempre à pausa curta: só foco concluído conta para a pausa longa.
 - Ao fim de uma fase, a próxima fica pronta, mas **não começa sozinha** (o usuário dá play). Ver "Decisões em aberto".
 
 ### Barra de menus
 
 - Mostra o tempo restante no formato `mm:ss` (ex.: `24:13`).
-- Mostra um indicador da fase atual (ex.: um símbolo SF Symbol diferente para foco e para pausa).
+- Mostra um indicador da fase atual (um símbolo SF Symbol diferente para foco, pausa e pausa longa).
 - Quando parado no início, mostra o tempo cheio da fase (ex.: `25:00`).
 - Fonte monoespaçada nos dígitos, para o texto não "pular" a cada segundo.
 
@@ -34,7 +36,7 @@ Um app de barra de menus que mostra o countdown do Pomodoro sempre visível, por
 
 ### Fim de fase
 
-- Notificação nativa do macOS ("Foco concluído, hora da pausa" / "Pausa concluída, bora focar").
+- Notificação nativa do macOS ("Foco concluído, hora da pausa de 5 minutos" ou "...da pausa longa de 15 minutos" / "Pausa concluída, bora voltar ao foco"). A duração no texto vem da fase seguinte.
 - Um som curto do sistema.
 
 ### Comportamento geral
@@ -53,7 +55,6 @@ Um app de barra de menus que mostra o countdown do Pomodoro sempre visível, por
 
 ## Possíveis evoluções (só depois do MVP, e só se pedido)
 
-- Pausa longa (15 min) a cada 4 pomodoros.
 - Durações configuráveis.
 - Iniciar automaticamente com o macOS (login item).
 - Atalho de teclado global para play/pause.

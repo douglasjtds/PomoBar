@@ -47,8 +47,9 @@ final class TimerViewModel: ObservableObject {
 
     private func tick() {
         let now = Date()
-        if case .phaseCompleted(let phase) = engine.tick(now: now) {
-            notifier.phaseCompleted(phase)
+        if case .phaseCompleted(let finished) = engine.tick(now: now) {
+            // Depois do tick, engine.phase já é a próxima fase.
+            notifier.phaseCompleted(finished, next: engine.phase, durations: engine.durations)
         }
         refresh(now: now)
     }
@@ -87,12 +88,12 @@ final class TimerViewModel: ObservableObject {
         return String(format: "%02d:%02d", total / 60, total % 60)
     }
 
-    /// Com POMOBAR_DEBUG_SHORT=1, foco de 10 s e pausa de 5 s para testar rápido.
+    /// Com POMOBAR_DEBUG_SHORT=1, foco de 10 s, pausa de 5 s e pausa longa de 8 s.
     /// O #if DEBUG tira esse código do build de release (swift build -c release).
     private static func makeDurations() -> PhaseDurations {
         #if DEBUG
         if ProcessInfo.processInfo.environment["POMOBAR_DEBUG_SHORT"] == "1" {
-            return PhaseDurations(focus: 10, shortBreak: 5)
+            return PhaseDurations(focus: 10, shortBreak: 5, longBreak: 8)
         }
         #endif
         return .standard

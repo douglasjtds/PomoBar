@@ -249,3 +249,25 @@ Entre a Etapa 5 e a 6. Medindo o build de release para a tabela final, a CPU com
 - Atalho global ficou de fora: exige a API Carbon antiga e pouco ensina sobre o resto do app.
 
 **Números:** os do README (Etapa 6).
+
+---
+
+## Etapa 8b: pausa longa (2026-12-18)
+
+**O que foi feito:** fase nova `.longBreak` (15 min) a cada 4 pomodoros concluídos. Ícone `figure.walk` na barra. Notificações com o texto derivado da duração da próxima fase ("Hora da pausa longa de 15 minutos"), o que também acabou com o "5 minutos" fixo da Etapa 4. Modo debug curto ganhou pausa longa de 8 s. 8 testes novos (24 no total). SPEC atualizada.
+
+**Decisões (e o que foi descartado):**
+- `Phase.next` saiu. A próxima fase agora depende do contexto (quantos pomodoros, se o foco foi concluído ou pulado), então a decisão foi para dentro do engine, num `advance(focusCompleted:)` privado usado pelo `tick` e pelo `skip`.
+- Pular um foco leva sempre à pausa curta, mesmo com o contador em múltiplo de 4. Sem isso, pular o primeiro foco da sessão (contador 0, e 0 % 4 == 0) já daria pausa longa.
+- `longBreak` com valor padrão no `PhaseDurations`: o init de dois argumentos continua valendo, e nenhum teste antigo precisou mudar.
+- Testes da pausa longa num arquivo próprio (`LongBreakTests.swift`), para o arquivo do engine não crescer demais.
+
+**O que aprendi:**
+- O `switch` exaustivo do Swift é uma rede de segurança: ao adicionar `.longBreak` ao enum, o compilador apontou na hora os dois lugares esquecidos (ícone e notificação). Em C# um `switch` sem `default` só dá warning, e em TS só com `never`.
+- Uma propriedade com valor padrão numa `struct` vira parâmetro opcional no init gerado automaticamente (memberwise init).
+
+**Números:** 24 testes em ~0,001 s. Sem mudança de CPU ou memória esperada: só um `case` a mais.
+
+**Perrengues:**
+- Para conferir os testes novos, quebrei a regra de propósito (`isLongBreakDue = true`): 3 testes falharam, incluindo o do foco pulado. Restaurado, 24 passando.
+- Em aberto: a notificação aparece com ícone em branco, porque o app não tem `AppIcon`. Fora do escopo por enquanto.

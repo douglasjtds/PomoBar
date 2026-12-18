@@ -235,3 +235,17 @@ Entre a Etapa 5 e a 6. Medindo o build de release para a tabela final, a CPU com
 
 **Perrengues:**
 - Nenhum novo nesta etapa. O trabalho pesado de medição foi feito na investigação de CPU, entre a Etapa 5 e esta.
+
+---
+
+## Fechamento do MVP: v1.0 (2026-12-18)
+
+**O que foi feito:** versão 1.0.0 no `Info.plist`, status "v1.0 released" no README e as etapas opcionais escolhidas (8b pausa longa, 8d resumo da sessão, 8c durações configuráveis, 8a abrir ao iniciar o Mac) adicionadas ao Progress. Prompt da 8d (nova) escrito no `docs/PROMPTS.md`.
+
+**Decisões (e o que foi descartado):**
+- Etapa 7 (post do LinkedIn) adiada de propósito: quero escrever depois de usar o app de verdade por um tempo, com experiência real e não só com o build.
+- Ordem das opcionais: primeiro as que mexem no engine (8b, 8d, 8c), por último a independente (8a).
+- 8d é nova: uma linha com pomodoros e tempo de foco da sessão. É uma exceção mínima ao "sem estatísticas" da SPEC: só a sessão atual, sem persistência, sem histórico, sem gráfico.
+- Atalho global ficou de fora: exige a API Carbon antiga e pouco ensina sobre o resto do app.
+
+**Números:** os do README (Etapa 6).

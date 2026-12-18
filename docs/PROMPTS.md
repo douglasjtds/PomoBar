@@ -174,6 +174,12 @@ Adicione a opção "Abrir ao iniciar o Mac" no menu, usando SMAppService.mainApp
 Adicione pausa longa de 15 minutos a cada 4 pomodoros concluídos. Atualize o engine, os testes e o docs/SPEC.md.
 ```
 
+### 8d: Resumo da sessão
+
+```
+Troque a linha "Pomodoros hoje: N" do menu por um resumo da sessão: "Nesta sessão: N pomodoros · Xh Ymin de foco". Conte só os focos concluídos (pular e reiniciar não somam). O resumo zera ao fechar o app: sem persistência, sem histórico, sem gráfico. Atualize o engine, os testes e o docs/SPEC.md.
+```
+
 ### 8c: Durações configuráveis
 
 ```

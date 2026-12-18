@@ -2,7 +2,7 @@
 
 A tiny, native macOS menu bar timer for the Pomodoro Technique. Your focus countdown sits next to the clock, visible on top of whatever you're working on, and costs your Mac almost nothing.
 
-> **Status:** MVP working (v0.1.0), currently at **Step 7: write-up of the journey**. This is a *build to learn* project: I'm using it to learn Swift and native macOS development, and to replace the phone app I use for Pomodoro sessions today. See the [progress timeline](#progress).
+> **Status:** v1.0 released. Now working on optional improvements, currently at **Step 8b: long break**. This is a *build to learn* project: I'm using it to learn Swift and native macOS development, and to replace the phone app I use for Pomodoro sessions today. See the [progress timeline](#progress).
 
 ## Why
 
@@ -112,16 +112,21 @@ The build follows the steps in [`docs/PROMPTS.md`](docs/PROMPTS.md). Details of 
 - [x] **Step 4:** notification and sound when a phase ends (2026-12-17)
 - [x] **Step 5:** package as a `.app` (2026-12-17)
 - [x] **Step 6:** final README with real measurements (2026-12-18)
-- [ ] **Step 7:** write-up of the journey *(current)*
+- [ ] **Step 7:** write-up of the journey (postponed: will be written after using the app for a while)
+
+Optional improvements after v1.0:
+
+- [ ] **Step 8b:** long break every 4 sessions *(current)*
+- [ ] **Step 8d:** session focus summary in the menu
+- [ ] **Step 8c:** configurable durations
+- [ ] **Step 8a:** launch at login
 
 ## Roadmap
 
-After the MVP, maybe:
+Beyond the optional steps above, maybe:
 
-- Long break (15 min) every 4 sessions.
-- Configurable durations.
-- Launch at login.
 - Global keyboard shortcut for play/pause.
+- Option to start the next phase automatically.
 
 ## A note on the name
 

@@ -105,3 +105,29 @@ Formato de cada entrada:
 
 **Perrengues:**
 - Novo erro com Swift Testing sem Xcode: `no such module '_Testing_Foundation'`. Quando um arquivo importa `Testing` e `Foundation` juntos, o Swift carrega sozinho um módulo-ponte ("cross-import overlay"). As Command Line Tools trazem esse framework sem o módulo Swift dentro. Solução: a flag `-Xfrontend -disable-cross-import-overlays` no `scripts/test.sh`. Custo: perdemos as extensões de Foundation do Swift Testing, que não fazem falta aqui.
+
+---
+
+## Etapa 3: countdown ao vivo e controles na barra (2026-12-17)
+
+**O que foi feito:** `TimerViewModel` (ponte entre engine e UI, dono do único `Timer`), `MenuBarLabel` (ícone da fase + `mm:ss`) e `MenuContent` (Iniciar/Pausar/Continuar, Reiniciar, Pular fase, "Pomodoros hoje: N", Sair). `POMOBAR_DEBUG_SHORT=1` deixa foco em 10 s e pausa em 5 s, só no build debug. 3 testes novos para a formatação do tempo (14 no total).
+
+**Decisões (e o que foi descartado):**
+- `ObservableObject` + `@Published` em vez de `@Observable`: o `@Observable` exige macOS 14 e o alvo é 13.
+- O view model guarda o engine (struct) e copia o estado para propriedades publicadas depois de cada ação. Simples e explícito, sem expor o engine para a UI.
+- Timer criado só quando o status vira running e invalidado ao pausar, resetar, pular ou terminar a fase. Parado, não existe nada acordando o processo.
+- Timer adicionado ao run loop no modo `.common`. Com o padrão (`scheduledTimer`), ele para de disparar enquanto o menu está aberto, e a barra congelaria.
+- Formatação arredonda para cima: no play a barra mostra `25:00` e só passa para `24:59` depois de um segundo inteiro; `00:00` só aparece quando a fase acabou de fato.
+- Modo debug curto dentro de `#if DEBUG`. Conferido com `strings`: a string da variável não existe no binário de release.
+- Um botão que muda de título (Iniciar / Pausar / Continuar) em vez de dois botões.
+
+**O que aprendi:**
+- `@StateObject` cria o objeto uma vez e o mantém vivo; `@ObservedObject` só observa um objeto que outro dono criou. Parecido com a diferença entre dono e referência de um `INotifyPropertyChanged` no C#.
+- `@MainActor` marca a classe para rodar na thread principal. O closure do `Timer` não "sabe" disso, então uso `MainActor.assumeIsolated` para dizer ao compilador que ele já roda na main.
+- `#if DEBUG` é compilação condicional, como no C#: o `swift build` define `DEBUG`, o `-c release` não.
+- No estilo `.menu`, um `Text` vira um item de menu desabilitado, bom para mostrar o contador.
+
+**Números:** footprint de 18 MB (build debug, parado), CPU 0% pausado, conferido no Monitor de Atividade.
+
+**Perrengues:**
+- Tentei validar o menu automaticamente (AppleScript e controle de tela), mas o terminal não tem permissão de Acessibilidade. Os critérios de aceite foram conferidos na mão, o que no fim foi mais rápido.

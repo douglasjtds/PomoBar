@@ -4,18 +4,15 @@ import SwiftUI
 // Não há janela: a única cena é o item na barra de menus.
 @main
 struct PomoBarApp: App {
+    // @StateObject: o SwiftUI cria o view model uma vez e o mantém vivo
+    // enquanto o app existir (não recria a cada redesenho).
+    @StateObject private var viewModel = TimerViewModel()
+
     var body: some Scene {
         MenuBarExtra {
-            Button("Sair") {
-                NSApplication.shared.terminate(nil)
-            }
-            .keyboardShortcut("q")
+            MenuContent(viewModel: viewModel)
         } label: {
-            HStack {
-                Image(systemName: "timer")
-                Text("25:00")
-                    .monospacedDigit()
-            }
+            MenuBarLabel(viewModel: viewModel)
         }
         // .menu usa o menu nativo do macOS, mais leve que um popover (.window).
         .menuBarExtraStyle(.menu)

@@ -1,0 +1,98 @@
+import Foundation
+import Combine
+
+// Ponte entre o engine (lógica pura) e a UI. Dono do único Timer do app.
+// @MainActor: tudo aqui roda na thread principal, como a UI.
+@MainActor
+final class TimerViewModel: ObservableObject {
+    @Published private(set) var phase: Phase
+    @Published private(set) var status: TimerStatus
+    @Published private(set) var remainingText: String
+    @Published private(set) var completedPomodoros: Int
+
+    private var engine: PomodoroEngine
+    // Só existe enquanto o status é running. Pausado ou parado: nil, CPU zero.
+    private var timer: Timer?
+
+    init() {
+        let engine = PomodoroEngine(durations: Self.makeDurations())
+        self.engine = engine
+        phase = engine.phase
+        status = engine.status
+        remainingText = Self.format(engine.remainingTime(now: Date()))
+        completedPomodoros = engine.completedPomodoros
+    }
+
+    func toggle() {
+        let now = Date()
+        if engine.status == .running {
+            engine.pause(now: now)
+        } else {
+            engine.start(now: now)
+        }
+        refresh(now: now)
+    }
+
+    func reset() {
+        engine.reset()
+        refresh(now: Date())
+    }
+
+    func skip() {
+        engine.skip()
+        refresh(now: Date())
+    }
+
+    private func tick() {
+        let now = Date()
+        if engine.tick(now: now) != nil {
+            // Etapa 4: avisar o Notifier aqui.
+        }
+        refresh(now: now)
+    }
+
+    // Copia o estado do engine para as propriedades publicadas e liga/desliga o timer.
+    private func refresh(now: Date) {
+        phase = engine.phase
+        status = engine.status
+        remainingText = Self.format(engine.remainingTime(now: now))
+        completedPomodoros = engine.completedPomodoros
+        updateTimer()
+    }
+
+    private func updateTimer() {
+        if engine.status == .running {
+            guard timer == nil else { return }
+            let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
+                // O Timer dispara na main run loop; isto só avisa o compilador.
+                MainActor.assumeIsolated { self?.tick() }
+            }
+            // Folga para o macOS agrupar wakeups com outros eventos e economizar energia.
+            timer.tolerance = 0.2
+            // .common: continua disparando com o menu aberto (modo de tracking).
+            RunLoop.main.add(timer, forMode: .common)
+            self.timer = timer
+        } else {
+            timer?.invalidate()
+            timer = nil
+        }
+    }
+
+    /// Formata segundos restantes como mm:ss. Arredonda para cima: 1499,4 s vira 25:00
+    /// só no instante do play, e a tela nunca mostra 00:00 antes da hora.
+    nonisolated static func format(_ remaining: TimeInterval) -> String {
+        let total = Int(max(0, remaining).rounded(.up))
+        return String(format: "%02d:%02d", total / 60, total % 60)
+    }
+
+    /// Com POMOBAR_DEBUG_SHORT=1, foco de 10 s e pausa de 5 s para testar rápido.
+    /// O #if DEBUG tira esse código do build de release (swift build -c release).
+    private static func makeDurations() -> PhaseDurations {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["POMOBAR_DEBUG_SHORT"] == "1" {
+            return PhaseDurations(focus: 10, shortBreak: 5)
+        }
+        #endif
+        return .standard
+    }
+}

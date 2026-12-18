@@ -45,7 +45,7 @@ Um app de barra de menus que mostra o countdown do Pomodoro sempre visível, por
 ## Fora do escopo (não implementar)
 
 - Lista de tarefas ou projetos.
-- Estatísticas, histórico, gráficos.
+- Estatísticas, histórico de dias anteriores, gráficos (a única exceção é o resumo do dia, ver abaixo).
 - Contas, login, sincronização, nuvem.
 - Sons customizados, temas, música ambiente.
 - Versão para iOS, Windows ou Linux.
@@ -58,6 +58,7 @@ Um app de barra de menus que mostra o countdown do Pomodoro sempre visível, por
 - Iniciar automaticamente com o macOS (login item).
 - Atalho de teclado global para play/pause.
 - Opção de iniciar a próxima fase automaticamente.
+- Resumo do dia: tempo total de foco ao lado do contador de pomodoros ("Pomodoros hoje: 2 · 50 min"), persistido só para o dia atual e zerado na virada do dia. Sem histórico.
 
 ## Decisões em aberto
 

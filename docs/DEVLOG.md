@@ -317,3 +317,29 @@ Entre a Etapa 5 e a 6. Medindo o build de release para a tabela final, a CPU com
 
 **Perrengues:**
 - O Finder guarda cache de ícones: se o ícone antigo (em branco) continuar aparecendo depois de reinstalar, `touch /Applications/PomoBar.app` força a atualização.
+
+---
+
+## Etapa 8c: durações configuráveis (2026-12-19)
+
+**O que foi feito:** o menu ganhou dois submenus, "Foco: 25 min" (25 / 50) e "Pausa: 5 min" (5 / 10), com ✓ na opção atual. A escolha fica salva no `UserDefaults` por um tipo novo, `DurationSettings`. O engine ganhou `updateDurations(_:)` e passou a guardar a duração da fase no momento em que ela começa (`startedPhaseLength`). 9 testes novos (39 no total). SPEC e ARCHITECTURE atualizados.
+
+**Decisões (e o que foi descartado):**
+- Fase parada: a duração nova vale na hora. Fase rodando ou pausada: o tempo atual não muda, a nova duração entra na próxima fase. Isso saiu quase de graça, porque o tempo restante já vem do `endDate` (ou do `pausedRemaining`), fixado quando a fase começou.
+- O resumo da sessão soma a duração que valia quando o foco começou, não a atual. Sem isso, trocar de 25 para 50 no meio de um foco faria o resumo contar 50 minutos que não aconteceram.
+- Opções fixas (25/50 e 5/10) em vez de um campo livre ou de uma janela de preferências: cabe num menu, não exige validação de digitação e mantém o app sem janela.
+- A pausa longa continua fixa em 15 min. Um terceiro submenu seria escopo a mais para pouco ganho.
+- Preferências num arquivo próprio (`DurationSettings.swift`) para o `TimerViewModel` não passar de ~150 linhas, e para dar para testar com um `UserDefaults(suiteName:)` isolado, sem sujar as preferências reais.
+- Valor salvo que não está nas opções (arquivo editado à mão, versão futura) volta para a primeira opção.
+- O modo debug curto continua tendo prioridade sobre o que está salvo.
+
+**O que aprendi:**
+- `UserDefaults` é o `localStorage` do macOS: chave/valor por app, guardado num plist em `~/Library/Preferences/<bundle id>.plist`, e dá para ler do terminal com `defaults read com.douglasjtds.pomobar`.
+- `didSet` é um observador de propriedade (como um setter com efeito colateral em C#). Ele **não** dispara durante o `init`, então carregar o valor salvo no `init` não regrava o mesmo valor.
+- Um `Toggle` dentro de um `Menu` vira item com ✓ no menu nativo. Para usar como "opção única", o `Binding` é montado na mão: o `get` compara com o valor atual e o `set` ignora o booleano e só aplica a escolha.
+
+**Números:** 39 testes em ~0,01 s. `.app` com ~1,0 MB (o ícone domina o tamanho).
+
+**Perrengues:**
+- O bundle de teste usa o mesmo bundle id do app instalado. Abrir com `open` acabou subindo os dois e apareceram dois timers na barra. Encerrei o instalado e segui só com o de teste. O efeito colateral é que os dois dividem as preferências: o que escolho no de teste aparece no instalado.
+- Sabotagem de conferência: fiz o `tick` somar `durations.focus` em vez de `startedPhaseLength`, e o teste que troca a duração no meio do foco falhou, como devia.

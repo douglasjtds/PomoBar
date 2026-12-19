@@ -16,6 +16,26 @@ struct MenuContent: View {
 
         Divider()
 
+        // Menu vira submenu; Toggle num menu aparece com a marca ✓ na opção atual.
+        Menu("Foco: \(viewModel.focusMinutes) min") {
+            ForEach(DurationSettings.focusOptions, id: \.self) { minutes in
+                Toggle("\(minutes) min", isOn: Binding(
+                    get: { viewModel.focusMinutes == minutes },
+                    set: { _ in viewModel.setFocusMinutes(minutes) }
+                ))
+            }
+        }
+        Menu("Pausa: \(viewModel.shortBreakMinutes) min") {
+            ForEach(DurationSettings.shortBreakOptions, id: \.self) { minutes in
+                Toggle("\(minutes) min", isOn: Binding(
+                    get: { viewModel.shortBreakMinutes == minutes },
+                    set: { _ in viewModel.setShortBreakMinutes(minutes) }
+                ))
+            }
+        }
+
+        Divider()
+
         Button("Sair") { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
     }

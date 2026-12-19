@@ -9,15 +9,20 @@ final class TimerViewModel: ObservableObject {
     @Published private(set) var status: TimerStatus
     @Published private(set) var remainingText: String
     @Published private(set) var sessionSummaryText: String
+    @Published private(set) var focusMinutes: Int
+    @Published private(set) var shortBreakMinutes: Int
 
     private var engine: PomodoroEngine
+    private var settings = DurationSettings()
     private let notifier = Notifier()
     // Só existe enquanto o status é running. Pausado ou parado: nil, CPU zero.
     private var timer: Timer?
 
     init() {
-        let engine = PomodoroEngine(durations: Self.makeDurations())
+        let engine = PomodoroEngine(durations: Self.makeDurations(settings))
         self.engine = engine
+        focusMinutes = settings.focusMinutes
+        shortBreakMinutes = settings.shortBreakMinutes
         phase = engine.phase
         status = engine.status
         remainingText = Self.format(engine.remainingTime(now: Date()))
@@ -42,6 +47,25 @@ final class TimerViewModel: ObservableObject {
 
     func skip() {
         engine.skip()
+        refresh(now: Date())
+    }
+
+    func setFocusMinutes(_ minutes: Int) {
+        settings.focusMinutes = minutes
+        applySettings()
+    }
+
+    func setShortBreakMinutes(_ minutes: Int) {
+        settings.shortBreakMinutes = minutes
+        applySettings()
+    }
+
+    // Parado, a barra já mostra a duração nova; rodando, vale a partir da próxima fase.
+    // A pausa longa não muda (15 min, ou 8 s no modo debug curto).
+    private func applySettings() {
+        focusMinutes = settings.focusMinutes
+        shortBreakMinutes = settings.shortBreakMinutes
+        engine.updateDurations(settings.phaseDurations(longBreak: engine.durations.longBreak))
         refresh(now: Date())
     }
 
@@ -107,14 +131,15 @@ final class TimerViewModel: ObservableObject {
         return minutes == 0 ? "\(hours)h" : "\(hours)h \(minutes)min"
     }
 
-    /// Com POMOBAR_DEBUG_SHORT=1, foco de 10 s, pausa de 5 s e pausa longa de 8 s.
-    /// O #if DEBUG tira esse código do build de release (swift build -c release).
-    private static func makeDurations() -> PhaseDurations {
+    /// Durações salvas no menu. Com POMOBAR_DEBUG_SHORT=1, começa com foco de 10 s,
+    /// pausa de 5 s e pausa longa de 8 s; escolher uma duração no menu aplica os
+    /// minutos de verdade. O #if DEBUG tira esse código do build de release.
+    private static func makeDurations(_ settings: DurationSettings) -> PhaseDurations {
         #if DEBUG
         if ProcessInfo.processInfo.environment["POMOBAR_DEBUG_SHORT"] == "1" {
             return PhaseDurations(focus: 10, shortBreak: 5, longBreak: 8)
         }
         #endif
-        return .standard
+        return settings.phaseDurations(longBreak: PhaseDurations.standard.longBreak)
     }
 }

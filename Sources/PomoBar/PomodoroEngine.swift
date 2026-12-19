@@ -40,7 +40,7 @@ struct PomodoroEngine {
     /// A cada quantos pomodoros concluídos vem a pausa longa.
     static let longBreakInterval = 4
 
-    let durations: PhaseDurations
+    private(set) var durations: PhaseDurations
 
     private(set) var phase: Phase = .focus
     private(set) var status: TimerStatus = .idle
@@ -52,6 +52,9 @@ struct PomodoroEngine {
     private var endDate: Date?
     // Só existe enquanto pausado: o restante fica congelado.
     private var pausedRemaining: TimeInterval?
+    // Duração que valia quando a fase começou. Se as durações mudarem no meio,
+    // o resumo da sessão ainda soma o tamanho real do foco.
+    private var startedPhaseLength: TimeInterval?
 
     init(durations: PhaseDurations = .standard) {
         self.durations = durations
@@ -71,6 +74,9 @@ struct PomodoroEngine {
     /// Inicia do zero (idle) ou retoma de onde parou (paused).
     mutating func start(now: Date) {
         guard status != .running else { return }
+        if status == .idle {
+            startedPhaseLength = durations.duration(of: phase)
+        }
         let remaining = remainingTime(now: now)
         endDate = now.addingTimeInterval(remaining)
         pausedRemaining = nil
@@ -88,7 +94,15 @@ struct PomodoroEngine {
     mutating func reset() {
         endDate = nil
         pausedRemaining = nil
+        startedPhaseLength = nil
         status = .idle
+    }
+
+    /// Troca as durações. Parado (idle), vale na hora; rodando ou pausado, o
+    /// tempo atual não muda (endDate e pausedRemaining já estão fixados) e o
+    /// valor novo entra a partir da próxima fase.
+    mutating func updateDurations(_ newDurations: PhaseDurations) {
+        durations = newDurations
     }
 
     /// Vai para a próxima fase sem contar pomodoro.
@@ -102,7 +116,7 @@ struct PomodoroEngine {
         let finished = phase
         if finished == .focus {
             completedPomodoros += 1
-            completedFocusTime += durations.focus
+            completedFocusTime += startedPhaseLength ?? durations.focus
         }
         advance(focusCompleted: finished == .focus)
         return .phaseCompleted(finished)

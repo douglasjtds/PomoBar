@@ -15,7 +15,8 @@ PomoBar/
 │       ├── PomodoroEngine.swift   # lógica pura do timer (sem UI)
 │       ├── TimerViewModel.swift   # ObservableObject que liga engine e UI
 │       ├── MenuBarLabel.swift     # o que aparece na barra (ícone + mm:ss)
-│       ├── MenuContent.swift      # conteúdo do menu (play, reset, etc.)
+│       ├── MenuContent.swift      # conteúdo do menu (play, reset, durações, etc.)
+│       ├── DurationSettings.swift # durações escolhidas no menu, salvas em UserDefaults
 │       └── Notifier.swift         # notificações + som
 ├── Tests/
 │   └── PomoBarTests/
@@ -58,7 +59,13 @@ PomoBar/
 
 - `MenuBarExtra` com estilo `.menu` (menu nativo, mais leve que `.window`).
 - O label é um `HStack` com `Image(systemName:)` + `Text` usando `.monospacedDigit()`.
-- O conteúdo do menu é composto por `Button`s simples e `Divider`s.
+- O conteúdo do menu é composto por `Button`s simples e `Divider`s. As durações usam `Menu` (submenu) com `Toggle`s, que aparecem com a marca ✓.
+
+### Preferências: `DurationSettings`
+
+- `struct` pequena que lê e grava as durações escolhidas no `UserDefaults` (chaves `focusMinutes` e `shortBreakMinutes`). Valor ausente ou fora das opções volta ao padrão.
+- Recebe o `UserDefaults` no `init`: o app usa o `.standard`, os testes usam um domínio isolado.
+- O engine não sabe de `UserDefaults`: recebe as durações prontas por `updateDurations(_:)`.
 
 ### 4. `Notifier`
 

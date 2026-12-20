@@ -4,7 +4,7 @@
 
 A tiny, native macOS menu bar timer for the Pomodoro Technique. Your focus countdown sits next to the clock, visible on top of whatever you're working on, and costs your Mac almost nothing.
 
-> **Status:** v1.0 released, plus the optional improvements (long break, session summary, configurable durations, launch at login). This is a *build to learn* project: I'm using it to learn Swift and native macOS development, and to replace the phone app I use for Pomodoro sessions today. See the [progress timeline](#progress).
+> **Status:** v1.1 released: the v1.0 timer plus long break, session summary, configurable durations, launch at login, and an English and Portuguese UI that follows the macOS language. This is a *build to learn* project: I'm using it to learn Swift and native macOS development, and to replace the phone app I use for Pomodoro sessions today. See the [progress timeline](#progress).
 
 ## Why
 

@@ -406,3 +406,34 @@ Entre a Etapa 5 e a 6. Medindo o build de release para a tabela final, a CPU com
 **Perrengues:**
 - O meu Mac está em `en-BR` (inglês com região Brasil), então depois de instalar a 1.1.0 o PomoBar passa a aparecer em inglês para mim. É o comportamento certo: o que conta é o idioma, não a região. Para conferir o português sem mexer no sistema, rodei o app com `-AppleLanguages '(pt-BR)'`.
 - O `swift run` continua mostrando o texto em inglês (sem `.app` não há `.lproj`), e no plural cai em "1 pomodoros". Só acontece fora do bundle, e o caminho normal de uso é o `.app`.
+
+---
+
+## Etapa 9: download por `.dmg` numa release do GitHub (2026-12-19)
+
+**O que foi feito:** `scripts/package-release.sh [ref]` gera `dist.noindex/PomoBar-<versão>.dmg` com o app universal (Apple Silicon + Intel) e um atalho para Aplicativos. O `build-app.sh` ganhou duas variáveis opcionais, `PREBUILT_BIN` e `APP_DIR`, para o empacotamento reaproveitar a montagem do `.app` em vez de duplicar. O README ganhou um link de download no topo e uma seção "Install" para quem não programa, e a antiga "Build and install" virou "Build from source". A release v1.1.0 é publicada com `gh release create`, depois do merge no `main`.
+
+**Decisões (e o que foi descartado):**
+- `.dmg` simples, em vez de `.zip`: é o formato que quem usa Mac já conhece (abre, arrasta para Aplicativos). Descartei também o `.dmg` com imagem de fundo e seta: exige AppleScript no Finder na hora de gerar (frágil) ou o `create-dmg`, que é dependência de terceiros.
+- Gerar a partir de um commit, não da pasta de trabalho: `git archive <ref>` numa pasta temporária. Assim, uma mudança pela metade, minha ou de outra sessão, nunca vai parar num download público. Se a árvore estiver suja, o script avisa e segue com o commit.
+- O script roda o `build-app.sh` **da cópia exportada**, então o empacotamento também é o do commit. O efeito colateral é que um commit antigo, de antes do `PREBUILT_BIN`, montaria um app só arm64 em outro lugar. Por isso o script confere no fim que o `.app` saiu com as duas arquiteturas e falha com uma mensagem clara.
+- A versão vem do `CFBundleShortVersionString` (lido com `PlistBuddy`), nunca escrita à mão no script. Ficou 1.1.0, a mesma da 8e: a release só publica o que já estava pronto.
+- A tag aponta para o `main`, depois do merge, para o download bater com o código que o README mostra.
+
+**O que aprendi:**
+- `swift build --arch arm64 --arch x86_64` **não funciona** só com as Command Line Tools: o SwiftPM entrega o build multi-arquitetura para o `xcbuild`, que só vem com o Xcode (`error: xcbuild executable ... does not exist`). Compilar uma vez por arquitetura com `--triple <arch>-apple-macosx13.0` funciona, e o `lipo -create` junta os dois num binário "fat", que é só um arquivo com as duas versões e um índice na frente. O macOS escolhe a fatia certa na hora de abrir.
+- A assinatura ad-hoc tem que vir **depois** do `lipo`: assinar e depois juntar invalidaria a assinatura.
+- Um `.dmg` é só uma imagem de disco. `hdiutil create -srcfolder` copia uma pasta para dentro dela, e o atalho `ln -s /Applications` é o que faz a janela virar "arraste para instalar". `UDZO` é o formato compactado e só de leitura.
+- Neste macOS, o `hdiutil create` e o `hdiutil attach` já imprimem um aviso de obsoleto e sugerem `diskutil image create`. Mantive o `hdiutil`, porque ainda funciona e existe em todas as versões do macOS que o app suporta. Fica de olho para o dia em que parar.
+- Gatekeeper na prática: marquei uma cópia com o atributo `com.apple.quarantine` (o que o navegador faz em todo download) e o `spctl -a -vv` respondeu `rejected`. Sem a marca, a mesma cópia abre normalmente. É por isso que quem compila não vê o aviso e quem baixa vê.
+
+**Números:**
+- Binário: arm64 com 192 KB, x86_64 com 162 KB, universal com 372 KB (um pouco mais que a soma, porque o `lipo` alinha cada fatia em páginas de memória).
+- `.app` universal: 1,3 MB (antes 1,1 MB só arm64). `.dmg`: 1,3 MB, porque o ícone, que já é PNG compactado, domina o tamanho e não encolhe mais.
+- Footprint do app aberto a partir do `.dmg`: 19 MB, igual ao build local.
+- 44 testes passando.
+
+**Perrengues:**
+- Não tenho Mac Intel. A parte x86_64 está confirmada só pelo `lipo -archs`, e não por ter rodado numa máquina Intel.
+- Daqui não consegui tirar print da tela (a sessão não tem permissão de gravação de tela), então conferi o app do `.dmg` pelo processo e pela memória. O menu e a notificação ficaram para conferir na instalação real.
+- Sabotagem de conferência: rodei o script contra o commit anterior, cujo `build-app.sh` ainda não conhecia o `PREBUILT_BIN`. Na primeira versão do script, o erro saiu cru (`lipo: can't open input file`), porque o script antigo também ignorava o `APP_DIR`. Melhorei a checagem, e agora ele explica o que aconteceu.

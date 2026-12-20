@@ -56,28 +56,37 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
+    // Os textos saem dos Localizable.strings do bundle, no idioma do sistema.
+    // A chave é o texto em inglês; bundle e locale são parâmetros só para os testes.
     nonisolated static func message(
-        finished: Phase, next: Phase, durations: PhaseDurations
+        finished: Phase, next: Phase, durations: PhaseDurations,
+        bundle: Bundle = .main, locale: Locale = .current
     ) -> (title: String, body: String) {
+        let backToFocus = String(localized: "Back to focus", bundle: bundle, locale: locale)
         switch finished {
         case .focus:
             // O texto vem da duração real, não de um "5 minutos" fixo.
-            let breakName = next == .longBreak ? "pausa longa" : "pausa"
-            let length = describe(durations.duration(of: next))
-            return ("Foco concluído", "Hora da \(breakName) de \(length)")
+            let length = describe(durations.duration(of: next), bundle: bundle, locale: locale)
+            let body = next == .longBreak
+                ? String(localized: "Time for a long break: \(length)", bundle: bundle, locale: locale)
+                : String(localized: "Time for a break: \(length)", bundle: bundle, locale: locale)
+            return (String(localized: "Focus complete", bundle: bundle, locale: locale), body)
         case .shortBreak:
-            return ("Pausa concluída", "Bora voltar ao foco")
+            return (String(localized: "Break complete", bundle: bundle, locale: locale), backToFocus)
         case .longBreak:
-            return ("Pausa longa concluída", "Bora voltar ao foco")
+            return (String(localized: "Long break complete", bundle: bundle, locale: locale), backToFocus)
         }
     }
 
-    /// "5 minutos", "1 minuto" ou, no modo debug curto, "8 segundos".
-    nonisolated static func describe(_ duration: TimeInterval) -> String {
+    /// "5 minutes", "1 minute" ou, no modo debug curto, "8 seconds" (plural via .stringsdict).
+    nonisolated static func describe(
+        _ duration: TimeInterval, bundle: Bundle = .main, locale: Locale = .current
+    ) -> String {
         let seconds = Int(duration.rounded())
-        guard seconds >= 60 else { return "\(seconds) segundos" }
-        let minutes = seconds / 60
-        return minutes == 1 ? "1 minuto" : "\(minutes) minutos"
+        guard seconds >= 60 else {
+            return String(localized: "\(seconds) seconds", bundle: bundle, locale: locale)
+        }
+        return String(localized: "\(seconds / 60) minutes", bundle: bundle, locale: locale)
     }
 
     // Por padrão o macOS não mostra o banner se o app está ativo (ex.: menu aberto).

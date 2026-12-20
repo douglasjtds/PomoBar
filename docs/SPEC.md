@@ -44,6 +44,7 @@ Um app de barra de menus que mostra o countdown do Pomodoro sempre visível, por
 ### Comportamento geral
 
 - Sem ícone no Dock e sem janela principal (`LSUIElement`).
+- Idioma: segue o idioma do macOS. Português do Brasil quando o sistema está em pt-BR; inglês em qualquer outro idioma (inglês é a base e o fallback). Os textos acima estão em português; em inglês ficam "Skip Phase", "This session: 3 pomodoros · 1h 15min focused", "Focus complete" etc.
 - O tempo continua correto se o Mac dormir ou se o app ficar em segundo plano.
 
 ## Fora do escopo (não implementar)

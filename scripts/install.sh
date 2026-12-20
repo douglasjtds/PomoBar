@@ -16,7 +16,7 @@ if pgrep -x PomoBar >/dev/null; then
 fi
 
 rm -rf "$DEST"
-cp -R dist/PomoBar.app "$DEST"
+cp -R dist.noindex/PomoBar.app "$DEST"
 
 echo "Instalado em $DEST"
 echo "Para abrir: open \"$DEST\""

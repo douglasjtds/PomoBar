@@ -368,3 +368,41 @@ Entre a Etapa 5 e a 6. Medindo o build de release para a tabela final, a CPU com
 **Perrengues:**
 - O `install.sh` encerra o PomoBar que estiver aberto. Desta vez era a cópia do `dist/` usada no teste da 8c, e precisei confirmar antes de fechar, porque um foco em andamento se perderia.
 - Sabotagem de conferência: troquei `.enabled` por `.disabled` na conversão, e o teste `enabledStatusIsEnabled` falhou, como devia.
+
+---
+
+## Ajuste: três PomoBar no Spotlight (2026-12-19)
+
+**O que foi feito:** o `build-app.sh` agora gera o app em `dist.noindex/` em vez de `dist/`. O `install.sh`, o `.gitignore`, o README e o ARCHITECTURE acompanharam a troca.
+
+**Por quê:** a busca por "pomo" no Spotlight mostrava três `PomoBar.app`: o instalado em `/Applications`, o do `dist/` e um que sobrou de um teste numa pasta temporária. O Spotlight indexa qualquer `.app` que encontra e o Launch Services registra cada bundle que já foi aberto, então toda cópia de build vira resultado de busca.
+
+**Decisões:** pastas terminadas em `.noindex` ficam fora do índice do Spotlight, e isso resolveu com uma linha. Descartei apagar o `dist/` no fim do `install.sh`, porque às vezes quero rodar a cópia do build sem instalar. Também descartei o arquivo `.metadata_never_index`, que as versões recentes do macOS deixaram de respeitar.
+
+**Aprendido:** o `lsregister -dump` lista todos os bundles que o Launch Services conhece (foi assim que achei a cópia escondida em `/private/tmp`), e o `lsregister -u <caminho>` tira um deles do registro.
+
+---
+
+## Etapa 8e: idioma do sistema + v1.1.0 (2026-12-19)
+
+**O que foi feito:** o app agora segue o idioma do macOS. Com o sistema em pt-BR, aparece em português; em qualquer outro idioma, em inglês. Os textos do código passaram para inglês e viraram chaves de tradução: os literais do SwiftUI (`Button("Reset")`) já funcionam assim, e os textos montados em código (resumo da sessão, notificações) usam `String(localized:)`. As traduções ficam em `Resources/en.lproj` e `Resources/pt-BR.lproj`, e o `build-app.sh` copia as duas pastas para dentro do `.app`. O `Info.plist` declara `CFBundleDevelopmentRegion = en` e `CFBundleLocalizations = [en, pt-BR]`. Os testes conferem os textos nos dois idiomas (44 no total). A versão foi para 1.1.0, que também junta as etapas 8a a 8d, lançadas depois da 1.0.
+
+**Decisões (e o que foi descartado):**
+- Inglês como base e fallback: é o padrão da Apple, quem não fala português entende, e o código fica todo em inglês.
+- A chave é o próprio texto em inglês, e não um identificador como `menu.reset`. Se faltar tradução, aparece um texto legível, e quem lê o código entende o que vai aparecer na tela.
+- Descartado o `resources:` do SwiftPM (`Bundle.module`). Ele gera um `PomoBar_PomoBar.bundle` que teria de ficar na raiz do `.app`, fora de `Contents/`, e isso quebra a assinatura. Copiar as `.lproj` direto para `Contents/Resources/` é uma linha de shell.
+- Descartado o String Catalog (`.xcstrings`), o formato novo da Apple: compilar exige o `xcstringstool`, que vem com o Xcode.
+- As funções que montam texto recebem `bundle` e `locale` com padrão `.main`/`.current`. Nos testes não existe `.app`, então eles abrem a pasta `.lproj` do repositório como um `Bundle`.
+- Versão 1.1.0 (minor no semver): funcionalidade nova, nada quebra. O `CFBundleVersion` foi de 1 para 2.
+
+**O que aprendi:**
+- `.lproj` é uma pasta por idioma, como os `.resx` por cultura no .NET. O macOS escolhe a pasta cruzando os idiomas preferidos do usuário com a lista do `Info.plist`.
+- Um literal com interpolação vira uma chave com especificador de formato: `"Focus: \(n) min"` é procurado como `"Focus: %lld min"`.
+- O plural fica no `.stringsdict`, não no código. Pegadinha: no português, a regra "one" do CLDR vale para 0 **e** 1, então sem uma chave `zero` explícita o menu mostraria "0 pomodoro".
+- Dá para forçar o idioma de um app sem mexer no sistema: `PomoBar -AppleLanguages '(pt-BR)'`.
+
+**Números:** `.app` com 1,1 MB (as duas `.lproj` somam 12 KB). 20 MB de memória (`phys_footprint`) logo ao abrir, igual a antes. 44 testes em ~0,01 s.
+
+**Perrengues:**
+- O meu Mac está em `en-BR` (inglês com região Brasil), então depois de instalar a 1.1.0 o PomoBar passa a aparecer em inglês para mim. É o comportamento certo: o que conta é o idioma, não a região. Para conferir o português sem mexer no sistema, rodei o app com `-AppleLanguages '(pt-BR)'`.
+- O `swift run` continua mostrando o texto em inglês (sem `.app` não há `.lproj`), e no plural cai em "1 pomodoros". Só acontece fora do bundle, e o caminho normal de uso é o `.app`.

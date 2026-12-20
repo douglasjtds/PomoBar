@@ -23,7 +23,9 @@ PomoBar/
 │   └── PomoBarTests/
 │       └── PomodoroEngineTests.swift
 ├── Resources/
-│   └── Info.plist
+│   ├── Info.plist
+│   ├── en.lproj/              # textos em inglês com plural (Localizable.stringsdict)
+│   └── pt-BR.lproj/           # traduções pt-BR (Localizable.strings + .stringsdict)
 ├── scripts/
 │   ├── build-app.sh               # gera PomoBar.app em ./dist
 │   └── install.sh                 # copia para /Applications
@@ -88,11 +90,20 @@ PomoBar/
 - `CFBundleExecutable`: `PomoBar`.
 - `LSUIElement`: `true` (sem ícone no Dock).
 - `LSMinimumSystemVersion`: `13.0`.
+- `CFBundleDevelopmentRegion`: `en` e `CFBundleLocalizations`: `[en, pt-BR]`. É o que diz ao macOS quais idiomas o app oferece.
+
+## Idiomas
+
+- O código usa o texto em inglês como chave: literais do SwiftUI (`Button("Reset")`) já são `LocalizedStringKey`, e textos montados em código usam `String(localized:)`.
+- As traduções ficam em `Resources/<idioma>.lproj/` e o `build-app.sh` copia essas pastas para `Contents/Resources/` do `.app`. O macOS cruza os idiomas preferidos do usuário com `CFBundleLocalizations` e carrega o `.lproj` certo via `Bundle.main`.
+- Plurais (1 pomodoro / 3 pomodoros, 1 minuto / 5 minutos) ficam no `Localizable.stringsdict`. Em pt a regra "one" do CLDR cobre 0 e 1, por isso a chave `zero` explícita.
+- Não usamos `resources:` do SwiftPM (`Bundle.module`): ele gera um bundle extra (`PomoBar_PomoBar.bundle`) que teria de ficar na raiz do `.app` e quebra a assinatura. String Catalog (`.xcstrings`) também ficou de fora: compilar exige o `xcstringstool` do Xcode.
+- `Notifier.message`, `Notifier.describe` e `TimerViewModel.sessionSummary` recebem `bundle` e `locale` com padrão `.main`/`.current`; os testes passam a pasta `.lproj` do repositório para conferir os dois idiomas.
 
 ## Build e distribuição
 
 - `swift build -c release` gera o binário otimizado.
-- `scripts/build-app.sh` monta `dist/PomoBar.app/Contents/{MacOS,Resources,Info.plist}` e roda `codesign --force --sign - dist/PomoBar.app` (assinatura ad-hoc, suficiente para uso local).
+- `scripts/build-app.sh` monta `dist.noindex/PomoBar.app/Contents/{MacOS,Resources,Info.plist}` e roda `codesign --force --sign - dist.noindex/PomoBar.app` (assinatura ad-hoc, suficiente para uso local).
 - Sem notarização nem Developer ID nesta fase. Quem baixar do GitHub vai precisar liberar o app em Ajustes > Privacidade e Segurança; documentar isso no README.
 
 ## Testes

@@ -4,7 +4,7 @@
 
 A tiny, native macOS menu bar timer for the Pomodoro Technique. Your focus countdown sits next to the clock, visible on top of whatever you're working on, and costs your Mac almost nothing.
 
-> **Status:** v1.0 released, plus the optional improvements (long break, session summary, configurable durations, launch at login). This is a *build to learn* project: I'm using it to learn Swift and native macOS development, and to replace the phone app I use for Pomodoro sessions today. See the [progress timeline](#progress).
+> **Status:** v1.1 released: the v1.0 timer plus long break, session summary, configurable durations, launch at login, and an English and Portuguese UI that follows the macOS language. This is a *build to learn* project: I'm using it to learn Swift and native macOS development, and to replace the phone app I use for Pomodoro sessions today. See the [progress timeline](#progress).
 
 ## Why
 
@@ -21,6 +21,7 @@ There are plenty of menu bar Pomodoro timers out there. This one is mine, built 
 - Launch at login, toggled from the menu (off by default).
 - Session summary in the menu: completed focus sessions and total focus time (resets when the app quits).
 - Native notification and a short sound when a phase ends.
+- Follows the macOS language: English or Brazilian Portuguese.
 - No Dock icon, no main window.
 - Keeps accurate time when the Mac sleeps.
 
@@ -62,7 +63,7 @@ cd PomoBar
 open /Applications/PomoBar.app
 ```
 
-- `scripts/build-app.sh` compiles a release build, assembles `dist/PomoBar.app`, signs it ad hoc and prints its size.
+- `scripts/build-app.sh` compiles a release build, assembles `dist.noindex/PomoBar.app` (the `.noindex` suffix keeps Spotlight from listing the build copy), signs it ad hoc and prints its size.
 - `scripts/install.sh` runs the build, quits PomoBar if it's running and replaces `/Applications/PomoBar.app`.
 
 The first time you press Start, macOS asks for permission to show notifications. If you deny it, the sound still plays at the end of each phase.
@@ -124,6 +125,7 @@ Optional improvements after v1.0:
 - [x] **Step 8d:** session focus summary in the menu (2026-12-18)
 - [x] **Step 8c:** configurable durations (2026-12-19)
 - [x] **Step 8a:** launch at login (2026-12-19)
+- [x] **Step 8e:** UI follows the macOS language (English, Brazilian Portuguese) (2026-12-19)
 
 ## Roadmap
 

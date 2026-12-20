@@ -4,7 +4,9 @@
 
 A tiny, native macOS menu bar timer for the Pomodoro Technique. Your focus countdown sits next to the clock, visible on top of whatever you're working on, and costs your Mac almost nothing.
 
-> **Status:** v1.1 released: the v1.0 timer plus long break, session summary, configurable durations, launch at login, and an English and Portuguese UI that follows the macOS language. This is a *build to learn* project: I'm using it to learn Swift and native macOS development, and to replace the phone app I use for Pomodoro sessions today. See the [progress timeline](#progress).
+**[Download the latest release](https://github.com/douglasjtds/PomoBar/releases/latest)** (`.dmg`, macOS 13 or later, Apple Silicon and Intel). See [Install](#install).
+
+> **Status:** v1.1 released: the v1.0 timer plus long break, session summary, configurable durations, launch at login, and an English and Portuguese UI that follows the macOS language. Available as a [download](https://github.com/douglasjtds/PomoBar/releases/latest). This is a *build to learn* project: I'm using it to learn Swift and native macOS development, and to replace the phone app I use for Pomodoro sessions today. See the [progress timeline](#progress).
 
 ## Why
 
@@ -27,7 +29,7 @@ There are plenty of menu bar Pomodoro timers out there. This one is mine, built 
 
 **Out of scope on purpose:** task lists, statistics, accounts, sync, cloud. It's a timer.
 
-![PomoBar in the menu bar, with the menu open during a focus session](docs/screenshot.png)
+![PomoBar in the menu bar, with the menu open and the focus duration options showing](docs/screenshot.png)
 
 ## Lightweight by design
 
@@ -36,7 +38,7 @@ There are plenty of menu bar Pomodoro timers out there. This one is mine, built 
 | Memory | < 30 MB | 19 MB at launch, ~27 MB after the menu is first opened |
 | CPU while paused | ~0% | 0% (no timer exists while paused) |
 | CPU while running | < 5% on average | ~4% with the menu closed, ~1% with it open |
-| App size | < 5 MB | 1.0 MB (about 900 KB of it is the app icon) |
+| App size | < 5 MB | 1.3 MB universal, as downloaded (`.dmg` also 1.3 MB); about 900 KB of it is the app icon |
 | Third-party dependencies | 0 | 0 |
 
 Measured on the release build, macOS 26, Apple Silicon, two displays, with Activity Monitor, `top` and `footprint`.
@@ -52,7 +54,23 @@ The running CPU target started at < 1%. Profiling showed the app's own code bare
 - `UserNotifications` for the end-of-phase alert and `NSSound` for the sound, so the sound still plays if notifications are denied.
 - Unit tests for the timer logic with Swift Testing, run without Xcode.
 
-## Build and install
+## Install
+
+1. Download `PomoBar-<version>.dmg` from the [latest release](https://github.com/douglasjtds/PomoBar/releases/latest).
+2. Open the `.dmg` and drag **PomoBar** onto the **Applications** folder next to it.
+3. Open PomoBar from Applications. The first time, macOS blocks it, because the app isn't notarized (notarization needs a paid Apple Developer account). To allow it, go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. You only need to do this once.
+
+   If you're comfortable with the terminal, removing the quarantine flag does the same:
+
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/PomoBar.app
+   ```
+
+PomoBar has no window or Dock icon: look for the timer in the menu bar. The first time you press Start, macOS asks for permission to show notifications. If you deny it, the sound still plays at the end of each phase.
+
+To uninstall, quit PomoBar from its menu and delete `/Applications/PomoBar.app`.
+
+## Build from source
 
 Requirements: macOS 13+ and the Xcode Command Line Tools (`xcode-select --install`). The full Xcode app is not needed. Developed and tested on macOS 26 with Swift 6.2.
 
@@ -65,23 +83,9 @@ open /Applications/PomoBar.app
 
 - `scripts/build-app.sh` compiles a release build, assembles `dist.noindex/PomoBar.app` (the `.noindex` suffix keeps Spotlight from listing the build copy), signs it ad hoc and prints its size.
 - `scripts/install.sh` runs the build, quits PomoBar if it's running and replaces `/Applications/PomoBar.app`.
+- `scripts/package-release.sh [ref]` builds the downloadable `dist.noindex/PomoBar-<version>.dmg` from a committed ref (default `HEAD`), never from uncommitted changes. It compiles once per architecture and merges them with `lipo` into a universal binary, since `swift build --arch arm64 --arch x86_64` needs the full Xcode.
 
-The first time you press Start, macOS asks for permission to show notifications. If you deny it, the sound still plays at the end of each phase.
-
-To uninstall, quit PomoBar from its menu and delete `/Applications/PomoBar.app`.
-
-### Gatekeeper
-
-The app is signed ad hoc and not notarized (that needs a paid Apple Developer account).
-
-- **Built from source with the scripts above:** nothing to do. Gatekeeper only checks apps that carry the quarantine flag, which macOS adds to downloaded files.
-- **Received as a download** (for example, a zipped `.app`): macOS will refuse to open it the first time. Try to open it once, then go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. Alternatively, remove the quarantine flag from the terminal:
-
-  ```bash
-  xattr -dr com.apple.quarantine /Applications/PomoBar.app
-  ```
-
-  Only do this for a copy you trust.
+A copy built on your own Mac doesn't trigger Gatekeeper: macOS only checks apps that carry the quarantine flag, which it adds to downloaded files.
 
 ### Development
 
@@ -126,6 +130,10 @@ Optional improvements after v1.0:
 - [x] **Step 8c:** configurable durations (2026-12-19)
 - [x] **Step 8a:** launch at login (2026-12-19)
 - [x] **Step 8e:** UI follows the macOS language (English, Brazilian Portuguese) (2026-12-19)
+
+Distribution:
+
+- [x] **Step 9:** download as a `.dmg` on GitHub Releases (2026-12-19)
 
 ## Roadmap
 

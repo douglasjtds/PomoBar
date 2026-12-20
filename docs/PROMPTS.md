@@ -191,3 +191,19 @@ Permita escolher duração de foco e pausa por um submenu com opções fixas (ex
 ```
 Faça o idioma do app acompanhar o idioma do macOS: português do Brasil quando o sistema estiver em pt-BR, inglês em qualquer outro (inglês é a base e o fallback). Sem dependências e sem Xcode: arquivos .lproj copiados pelo build-app.sh, Bundle.main, plurais em .stringsdict. Teste os textos nos dois idiomas. Atualize SPEC, ARCHITECTURE e a versão para 1.1.0.
 ```
+
+---
+
+## Etapa 9: Distribuição: release no GitHub com .dmg
+
+```
+Crie scripts/package-release.sh para distribuir o app por download, sem clonar o projeto:
+- gera o app a partir de um commit fechado (HEAD por padrão, ou o ref passado), exportado com git archive numa pasta temporária, nunca da pasta de trabalho;
+- binário universal (arm64 + x86_64) só com as Command Line Tools: um swift build por arquitetura (--triple) e lipo -create;
+- monta o .app reaproveitando o scripts/build-app.sh (binário pronto por variável de ambiente), com assinatura ad-hoc depois do lipo;
+- .dmg simples com o app e um atalho para /Applications, via hdiutil, em dist.noindex/PomoBar-<versão>.dmg, com a versão lida do Info.plist.
+Sem fundo personalizado, AppleScript ou create-dmg. Publique com gh release create (pedindo confirmação antes) e coloque no README um link de download com instruções do Gatekeeper.
+```
+
+**Aceite:** o `.dmg` monta mostrando o app e o atalho para Aplicativos; o app copiado dele abre e funciona; `lipo -info` mostra as duas arquiteturas; `.dmg` < 5 MB; release publicada e link do README funcionando.
+**Commit:** `feat: add dmg release packaging`

@@ -104,6 +104,9 @@ PomoBar/
 
 - `swift build -c release` gera o binário otimizado.
 - `scripts/build-app.sh` monta `dist.noindex/PomoBar.app/Contents/{MacOS,Resources,Info.plist}` e roda `codesign --force --sign - dist.noindex/PomoBar.app` (assinatura ad-hoc, suficiente para uso local).
+- `build-app.sh` aceita duas variáveis opcionais: `PREBUILT_BIN` (usa um binário já compilado em vez de rodar o `swift build`) e `APP_DIR` (pasta de saída, padrão `dist.noindex`). Sem elas, o comportamento é o de sempre.
+- `scripts/package-release.sh [ref]` gera a versão de distribuição: exporta o ref (padrão `HEAD`) com `git archive` numa pasta temporária, compila uma vez por arquitetura (`--triple arm64-apple-macosx13.0` e `x86_64-apple-macosx13.0`, porque o `--arch` duplo exige o `xcbuild` do Xcode), junta com `lipo -create`, monta o `.app` pelo `build-app.sh` da cópia exportada e cria `dist.noindex/PomoBar-<versão>.dmg` com `hdiutil` (app + atalho para `/Applications`). A versão vem do `CFBundleShortVersionString`.
+- O `.dmg` é publicado à mão com `gh release create`.
 - Sem notarização nem Developer ID nesta fase. Quem baixar do GitHub vai precisar liberar o app em Ajustes > Privacidade e Segurança; documentar isso no README.
 
 ## Testes

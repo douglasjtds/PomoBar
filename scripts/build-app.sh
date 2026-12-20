@@ -12,11 +12,17 @@ cd "$(dirname "$0")/.."
 
 # O sufixo .noindex faz o Spotlight ignorar a pasta: sem ele, a cópia do build
 # aparece na busca ao lado da instalada em /Applications.
-APP="dist.noindex/PomoBar.app"
+# APP_DIR permite montar o .app em outra pasta (o package-release.sh usa isso).
+APP="${APP_DIR:-dist.noindex}/PomoBar.app"
 
-# Compila otimizado. Sem a flag DEBUG, o modo POMOBAR_DEBUG_SHORT nem existe no binário.
-swift build -c release
-BIN="$(swift build -c release --show-bin-path)/PomoBar"
+if [[ -n "${PREBUILT_BIN:-}" ]]; then
+  # Binário já compilado (ex.: o universal do package-release.sh): só empacota.
+  BIN="$PREBUILT_BIN"
+else
+  # Compila otimizado. Sem a flag DEBUG, o modo POMOBAR_DEBUG_SHORT nem existe no binário.
+  swift build -c release
+  BIN="$(swift build -c release --show-bin-path)/PomoBar"
+fi
 
 # Recria o bundle do zero para não sobrar lixo de builds anteriores.
 rm -rf "$APP"

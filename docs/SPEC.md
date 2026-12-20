@@ -12,15 +12,17 @@ Um app de barra de menus que mostra o countdown do Pomodoro sempre visível, por
 
 ### Ciclo Pomodoro
 
-- Fase de **foco**: 25 minutos.
-- Fase de **pausa**: 5 minutos.
-- Os ciclos alternam: foco, pausa, foco, pausa...
+- Fase de **foco**: 25 minutos (ou 50, escolhido no menu).
+- Fase de **pausa**: 5 minutos (ou 10, escolhido no menu).
+- Fase de **pausa longa**: 15 minutos, fixa, a cada 4 pomodoros concluídos (no lugar da pausa curta).
+- Os ciclos alternam: foco, pausa, foco, pausa... e a cada 4 focos concluídos, foco, pausa longa.
+- Pular um foco leva sempre à pausa curta: só foco concluído conta para a pausa longa.
 - Ao fim de uma fase, a próxima fica pronta, mas **não começa sozinha** (o usuário dá play). Ver "Decisões em aberto".
 
 ### Barra de menus
 
 - Mostra o tempo restante no formato `mm:ss` (ex.: `24:13`).
-- Mostra um indicador da fase atual (ex.: um símbolo SF Symbol diferente para foco e para pausa).
+- Mostra um indicador da fase atual (um símbolo SF Symbol diferente para foco, pausa e pausa longa).
 - Quando parado no início, mostra o tempo cheio da fase (ex.: `25:00`).
 - Fonte monoespaçada nos dígitos, para o texto não "pular" a cada segundo.
 
@@ -29,12 +31,14 @@ Um app de barra de menus que mostra o countdown do Pomodoro sempre visível, por
 - **Play / Pause** (um único botão que alterna).
 - **Reset**: volta a fase atual ao tempo cheio, parado.
 - **Pular fase**: vai direto para a próxima fase.
-- Contador de pomodoros concluídos na sessão atual (reseta ao fechar o app).
+- Submenus **Foco** (25 / 50 min) e **Pausa** (5 / 10 min), com marca na opção atual. A escolha fica salva entre aberturas do app. Com a fase parada, a duração nova vale na hora; com o timer rodando ou pausado, vale a partir da próxima fase.
+- Resumo da sessão numa linha: "Nesta sessão: 3 pomodoros · 1h 15min de foco". Conta só focos concluídos (pular e reiniciar não somam) e zera ao fechar o app.
+- **Abrir ao iniciar o Mac**: liga ou desliga o item de início (`SMAppService`). O estado fica no próprio sistema (Ajustes > Geral > Itens de Início), não no app. Se o macOS pedir aprovação, o item abre os Ajustes. Rodando sem bundle (`swift run`), fica desabilitado.
 - **Sair**.
 
 ### Fim de fase
 
-- Notificação nativa do macOS ("Foco concluído, hora da pausa" / "Pausa concluída, bora focar").
+- Notificação nativa do macOS ("Foco concluído, hora da pausa de 5 minutos" ou "...da pausa longa de 15 minutos" / "Pausa concluída, bora voltar ao foco"). A duração no texto vem da fase seguinte.
 - Um som curto do sistema.
 
 ### Comportamento geral
@@ -45,7 +49,7 @@ Um app de barra de menus que mostra o countdown do Pomodoro sempre visível, por
 ## Fora do escopo (não implementar)
 
 - Lista de tarefas ou projetos.
-- Estatísticas, histórico, gráficos.
+- Estatísticas, histórico, gráficos. A única exceção é a linha de resumo da sessão no menu: sem persistência, sem dias anteriores.
 - Contas, login, sincronização, nuvem.
 - Sons customizados, temas, música ambiente.
 - Versão para iOS, Windows ou Linux.
@@ -53,9 +57,6 @@ Um app de barra de menus que mostra o countdown do Pomodoro sempre visível, por
 
 ## Possíveis evoluções (só depois do MVP, e só se pedido)
 
-- Pausa longa (15 min) a cada 4 pomodoros.
-- Durações configuráveis.
-- Iniciar automaticamente com o macOS (login item).
 - Atalho de teclado global para play/pause.
 - Opção de iniciar a próxima fase automaticamente.
 
@@ -70,6 +71,6 @@ Um app de barra de menus que mostra o countdown do Pomodoro sempre visível, por
 |---|---|
 | RAM em uso | < 30 MB |
 | CPU pausado | ~0% |
-| CPU rodando | < 1% em média |
+| CPU rodando | < 5% em média (o próprio macOS gasta ~1,5% para redesenhar um item da barra que muda a cada segundo; ver DEVLOG) |
 | Tamanho do .app | < 5 MB |
 | Dependências externas | 0 |

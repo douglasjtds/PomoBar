@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Gera dist/PomoBar.app a partir do binário de release, sem Xcode.
+#
+# Um .app no macOS é só uma pasta com estrutura fixa:
+#   PomoBar.app/Contents/Info.plist      metadados (bundle id, LSUIElement...)
+#   PomoBar.app/Contents/MacOS/PomoBar   o executável
+#   PomoBar.app/Contents/Resources/      AppIcon.icns (gerado por scripts/make-icon.swift)
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+APP="dist/PomoBar.app"
+
+# Compila otimizado. Sem a flag DEBUG, o modo POMOBAR_DEBUG_SHORT nem existe no binário.
+swift build -c release
+BIN="$(swift build -c release --show-bin-path)/PomoBar"
+
+# Recria o bundle do zero para não sobrar lixo de builds anteriores.
+rm -rf "$APP"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp "$BIN" "$APP/Contents/MacOS/PomoBar"
+cp Resources/Info.plist "$APP/Contents/Info.plist"
+cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+
+# Assinatura ad-hoc ("-" = sem certificado). Basta para rodar nesta máquina e
+# dá ao app uma identidade estável para o macOS lembrar a permissão de notificação.
+codesign --force --sign - "$APP"
+
+echo "App gerado em $APP"
+echo "Tamanho: $(du -sh "$APP" | cut -f1)"

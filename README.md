@@ -60,6 +60,8 @@ The running CPU target started at < 1%. Profiling showed the app's own code bare
 2. Open the `.dmg` and drag **PomoBar** onto the **Applications** folder next to it.
 3. Open PomoBar from Applications. The first time, macOS blocks it, because the app isn't notarized (notarization needs a paid Apple Developer account). To allow it, go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. You only need to do this once.
 
+   <img src="docs/gatekeeper-open-anyway.png" width="485" alt="System Settings > Privacy & Security, showing &quot;PomoBar.app was blocked to protect your Mac&quot; with an Open Anyway button">
+
    If you're comfortable with the terminal, removing the quarantine flag does the same:
 
    ```bash

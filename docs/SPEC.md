@@ -33,6 +33,7 @@ Um app de barra de menus que mostra o countdown do Pomodoro sempre visível, por
 - **Pular fase**: vai direto para a próxima fase.
 - Submenus **Foco** (25 / 50 min) e **Pausa** (5 / 10 min), com marca na opção atual. A escolha fica salva entre aberturas do app. Com a fase parada, a duração nova vale na hora; com o timer rodando ou pausado, vale a partir da próxima fase.
 - Resumo da sessão numa linha: "Nesta sessão: 3 pomodoros · 1h 15min de foco". Conta só focos concluídos (pular e reiniciar não somam) e zera ao fechar o app.
+- **Abrir ao iniciar o Mac**: liga ou desliga o item de início (`SMAppService`). O estado fica no próprio sistema (Ajustes > Geral > Itens de Início), não no app. Se o macOS pedir aprovação, o item abre os Ajustes. Rodando sem bundle (`swift run`), fica desabilitado.
 - **Sair**.
 
 ### Fim de fase
@@ -56,7 +57,6 @@ Um app de barra de menus que mostra o countdown do Pomodoro sempre visível, por
 
 ## Possíveis evoluções (só depois do MVP, e só se pedido)
 
-- Iniciar automaticamente com o macOS (login item).
 - Atalho de teclado global para play/pause.
 - Opção de iniciar a próxima fase automaticamente.
 

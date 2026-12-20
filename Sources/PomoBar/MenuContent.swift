@@ -4,6 +4,7 @@ import SwiftUI
 // e cada Text vira um item desabilitado (só leitura).
 struct MenuContent: View {
     @ObservedObject var viewModel: TimerViewModel
+    @ObservedObject var launchAtLogin: LaunchAtLogin
 
     var body: some View {
         Button(playPauseTitle) { viewModel.toggle() }
@@ -36,8 +37,26 @@ struct MenuContent: View {
 
         Divider()
 
+        launchAtLoginItem
+
+        Divider()
+
         Button("Sair") { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
+    }
+
+    // Se o sistema pede aprovação, o item vira um atalho para os Ajustes.
+    @ViewBuilder
+    private var launchAtLoginItem: some View {
+        if launchAtLogin.state == .requiresApproval {
+            Button("Abrir ao iniciar o Mac (aprovar nos Ajustes…)") { launchAtLogin.toggle() }
+        } else {
+            Toggle("Abrir ao iniciar o Mac", isOn: Binding(
+                get: { launchAtLogin.state == .enabled },
+                set: { _ in launchAtLogin.toggle() }
+            ))
+            .disabled(launchAtLogin.state == .unavailable)
+        }
     }
 
     private var playPauseTitle: String {

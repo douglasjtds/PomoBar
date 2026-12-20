@@ -7,10 +7,11 @@ struct PomoBarApp: App {
     // @StateObject: o SwiftUI cria o view model uma vez e o mantém vivo
     // enquanto o app existir (não recria a cada redesenho).
     @StateObject private var viewModel = TimerViewModel()
+    @StateObject private var launchAtLogin = LaunchAtLogin()
 
     var body: some Scene {
         MenuBarExtra {
-            MenuContent(viewModel: viewModel)
+            MenuContent(viewModel: viewModel, launchAtLogin: launchAtLogin)
         } label: {
             MenuBarLabel(viewModel: viewModel)
         }

@@ -343,3 +343,28 @@ Entre a Etapa 5 e a 6. Medindo o build de release para a tabela final, a CPU com
 **Perrengues:**
 - O bundle de teste usa o mesmo bundle id do app instalado. Abrir com `open` acabou subindo os dois e apareceram dois timers na barra. Encerrei o instalado e segui só com o de teste. O efeito colateral é que os dois dividem as preferências: o que escolho no de teste aparece no instalado.
 - Sabotagem de conferência: fiz o `tick` somar `durations.focus` em vez de `startedPhaseLength`, e o teste que troca a duração no meio do foco falhou, como devia.
+
+---
+
+## Etapa 8a: abrir ao iniciar o Mac (2026-12-19)
+
+**O que foi feito:** item "Abrir ao iniciar o Mac" no menu, com ✓ quando ligado. `LaunchAtLogin.swift` é uma camada fina sobre o `SMAppService.mainApp` (`register()` / `unregister()`). Se o sistema pede aprovação, o item vira "(aprovar nos Ajustes…)" e abre a tela de Itens de Início. Sem bundle (`swift run`), o item fica desabilitado. 4 testes novos (43 no total). SPEC e ARCHITECTURE atualizados. Com isso as etapas opcionais acabaram.
+
+**Decisões (e o que foi descartado):**
+- O estado não vai para o `UserDefaults`: o sistema já guarda e é a fonte da verdade, e o usuário pode desligar pelos Ajustes. Uma cópia própria ficaria dessincronizada.
+- O status é relido a cada abertura do menu, ouvindo `NSMenu.didBeginTrackingNotification` (o app só tem um menu), e depois de cada clique. Ler dentro do `Binding` seria mais simples, mas o corpo do menu é recalculado a cada segundo com o timer rodando, e cada leitura é uma consulta ao sistema.
+- O `LaunchAtLogin` é um objeto separado do `TimerViewModel`: não tem nada a ver com o timer, e o view model continua abaixo de 150 linhas.
+- Descartado o jeito antigo (helper app embutido + `SMLoginItemSetEnabled`, ou `LSSharedFileList`): obsoleto desde o macOS 13.
+- A conversão de status do sistema para estado do menu é uma função pura (`state(for:hasBundle:)`); é o único pedaço testável sem mexer nos itens de início reais da máquina.
+
+**O que aprendi:**
+- `SMAppService` (macOS 13+) registra o próprio app como item de início em uma linha, sem helper. O status tem quatro valores: `enabled`, `notRegistered`, `requiresApproval` e `notFound`.
+- O item guarda o **caminho** do app: ligar a partir do `dist/` faria o login abrir a cópia de dentro do repositório. Por isso o teste foi feito com o app instalado em `/Applications`.
+- Limitação da assinatura ad-hoc: cada build gera uma assinatura nova (não existe um Team ID estável). Depois de reinstalar, o macOS pode tratar o app como outro item, pedir para religar ou repetir o aviso "Item de segundo plano adicionado". Com um certificado de Developer ID isso não aconteceria.
+- `@ViewBuilder` deixa uma propriedade computada devolver views diferentes num `if/else`, sem precisar de `AnyView`.
+
+**Números:** 43 testes em ~0,01 s. `.app` com 1,1 MB.
+
+**Perrengues:**
+- O `install.sh` encerra o PomoBar que estiver aberto. Desta vez era a cópia do `dist/` usada no teste da 8c, e precisei confirmar antes de fechar, porque um foco em andamento se perderia.
+- Sabotagem de conferência: troquei `.enabled` por `.disabled` na conversão, e o teste `enabledStatusIsEnabled` falhou, como devia.

@@ -62,7 +62,7 @@ cd PomoBar
 open /Applications/PomoBar.app
 ```
 
-- `scripts/build-app.sh` compiles a release build, assembles `dist/PomoBar.app`, signs it ad hoc and prints its size.
+- `scripts/build-app.sh` compiles a release build, assembles `dist.noindex/PomoBar.app` (the `.noindex` suffix keeps Spotlight from listing the build copy), signs it ad hoc and prints its size.
 - `scripts/install.sh` runs the build, quits PomoBar if it's running and replaces `/Applications/PomoBar.app`.
 
 The first time you press Start, macOS asks for permission to show notifications. If you deny it, the sound still plays at the end of each phase.

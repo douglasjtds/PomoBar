@@ -92,7 +92,7 @@ PomoBar/
 ## Build e distribuição
 
 - `swift build -c release` gera o binário otimizado.
-- `scripts/build-app.sh` monta `dist/PomoBar.app/Contents/{MacOS,Resources,Info.plist}` e roda `codesign --force --sign - dist/PomoBar.app` (assinatura ad-hoc, suficiente para uso local).
+- `scripts/build-app.sh` monta `dist.noindex/PomoBar.app/Contents/{MacOS,Resources,Info.plist}` e roda `codesign --force --sign - dist.noindex/PomoBar.app` (assinatura ad-hoc, suficiente para uso local).
 - Sem notarização nem Developer ID nesta fase. Quem baixar do GitHub vai precisar liberar o app em Ajustes > Privacidade e Segurança; documentar isso no README.
 
 ## Testes

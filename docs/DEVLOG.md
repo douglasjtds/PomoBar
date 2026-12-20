@@ -368,3 +368,15 @@ Entre a Etapa 5 e a 6. Medindo o build de release para a tabela final, a CPU com
 **Perrengues:**
 - O `install.sh` encerra o PomoBar que estiver aberto. Desta vez era a cópia do `dist/` usada no teste da 8c, e precisei confirmar antes de fechar, porque um foco em andamento se perderia.
 - Sabotagem de conferência: troquei `.enabled` por `.disabled` na conversão, e o teste `enabledStatusIsEnabled` falhou, como devia.
+
+---
+
+## Ajuste: três PomoBar no Spotlight (2026-12-19)
+
+**O que foi feito:** o `build-app.sh` agora gera o app em `dist.noindex/` em vez de `dist/`. O `install.sh`, o `.gitignore`, o README e o ARCHITECTURE acompanharam a troca.
+
+**Por quê:** a busca por "pomo" no Spotlight mostrava três `PomoBar.app`: o instalado em `/Applications`, o do `dist/` e um que sobrou de um teste numa pasta temporária. O Spotlight indexa qualquer `.app` que encontra e o Launch Services registra cada bundle que já foi aberto, então toda cópia de build vira resultado de busca.
+
+**Decisões:** pastas terminadas em `.noindex` ficam fora do índice do Spotlight, e isso resolveu com uma linha. Descartei apagar o `dist/` no fim do `install.sh`, porque às vezes quero rodar a cópia do build sem instalar. Também descartei o arquivo `.metadata_never_index`, que as versões recentes do macOS deixaram de respeitar.
+
+**Aprendido:** o `lsregister -dump` lista todos os bundles que o Launch Services conhece (foi assim que achei a cópia escondida em `/private/tmp`), e o `lsregister -u <caminho>` tira um deles do registro.

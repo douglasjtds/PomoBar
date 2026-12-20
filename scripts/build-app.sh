@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Gera dist/PomoBar.app a partir do binário de release, sem Xcode.
+# Gera dist.noindex/PomoBar.app a partir do binário de release, sem Xcode.
 #
 # Um .app no macOS é só uma pasta com estrutura fixa:
 #   PomoBar.app/Contents/Info.plist      metadados (bundle id, LSUIElement...)
@@ -9,7 +9,9 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-APP="dist/PomoBar.app"
+# O sufixo .noindex faz o Spotlight ignorar a pasta: sem ele, a cópia do build
+# aparece na busca ao lado da instalada em /Applications.
+APP="dist.noindex/PomoBar.app"
 
 # Compila otimizado. Sem a flag DEBUG, o modo POMOBAR_DEBUG_SHORT nem existe no binário.
 swift build -c release

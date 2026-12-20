@@ -21,6 +21,7 @@ There are plenty of menu bar Pomodoro timers out there. This one is mine, built 
 - Launch at login, toggled from the menu (off by default).
 - Session summary in the menu: completed focus sessions and total focus time (resets when the app quits).
 - Native notification and a short sound when a phase ends.
+- Follows the macOS language: English or Brazilian Portuguese.
 - No Dock icon, no main window.
 - Keeps accurate time when the Mac sleeps.
 
@@ -124,6 +125,7 @@ Optional improvements after v1.0:
 - [x] **Step 8d:** session focus summary in the menu (2026-12-18)
 - [x] **Step 8c:** configurable durations (2026-12-19)
 - [x] **Step 8a:** launch at login (2026-12-19)
+- [x] **Step 8e:** UI follows the macOS language (English, Brazilian Portuguese) (2026-12-19)
 
 ## Roadmap
 

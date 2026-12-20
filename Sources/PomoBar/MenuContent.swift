@@ -1,15 +1,16 @@
 import SwiftUI
 
 // Conteúdo do menu. Com o estilo .menu, cada Button vira um item de menu nativo
-// e cada Text vira um item desabilitado (só leitura).
+// e cada Text vira um item desabilitado (só leitura). Os títulos literais são
+// LocalizedStringKey: o SwiftUI procura a tradução no Localizable.strings do bundle.
 struct MenuContent: View {
     @ObservedObject var viewModel: TimerViewModel
     @ObservedObject var launchAtLogin: LaunchAtLogin
 
     var body: some View {
         Button(playPauseTitle) { viewModel.toggle() }
-        Button("Reiniciar") { viewModel.reset() }
-        Button("Pular fase") { viewModel.skip() }
+        Button("Reset") { viewModel.reset() }
+        Button("Skip Phase") { viewModel.skip() }
 
         Divider()
 
@@ -18,7 +19,7 @@ struct MenuContent: View {
         Divider()
 
         // Menu vira submenu; Toggle num menu aparece com a marca ✓ na opção atual.
-        Menu("Foco: \(viewModel.focusMinutes) min") {
+        Menu("Focus: \(viewModel.focusMinutes) min") {
             ForEach(DurationSettings.focusOptions, id: \.self) { minutes in
                 Toggle("\(minutes) min", isOn: Binding(
                     get: { viewModel.focusMinutes == minutes },
@@ -26,7 +27,7 @@ struct MenuContent: View {
                 ))
             }
         }
-        Menu("Pausa: \(viewModel.shortBreakMinutes) min") {
+        Menu("Break: \(viewModel.shortBreakMinutes) min") {
             ForEach(DurationSettings.shortBreakOptions, id: \.self) { minutes in
                 Toggle("\(minutes) min", isOn: Binding(
                     get: { viewModel.shortBreakMinutes == minutes },
@@ -41,7 +42,7 @@ struct MenuContent: View {
 
         Divider()
 
-        Button("Sair") { NSApplication.shared.terminate(nil) }
+        Button("Quit") { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
     }
 
@@ -49,9 +50,9 @@ struct MenuContent: View {
     @ViewBuilder
     private var launchAtLoginItem: some View {
         if launchAtLogin.state == .requiresApproval {
-            Button("Abrir ao iniciar o Mac (aprovar nos Ajustes…)") { launchAtLogin.toggle() }
+            Button("Open at Login (Approve in Settings…)") { launchAtLogin.toggle() }
         } else {
-            Toggle("Abrir ao iniciar o Mac", isOn: Binding(
+            Toggle("Open at Login", isOn: Binding(
                 get: { launchAtLogin.state == .enabled },
                 set: { _ in launchAtLogin.toggle() }
             ))
@@ -59,11 +60,12 @@ struct MenuContent: View {
         }
     }
 
-    private var playPauseTitle: String {
+    // LocalizedStringKey (e não String): assim o Button traduz o título.
+    private var playPauseTitle: LocalizedStringKey {
         switch viewModel.status {
-        case .idle: return "Iniciar"
-        case .running: return "Pausar"
-        case .paused: return "Continuar"
+        case .idle: return "Start"
+        case .running: return "Pause"
+        case .paused: return "Resume"
         }
     }
 }

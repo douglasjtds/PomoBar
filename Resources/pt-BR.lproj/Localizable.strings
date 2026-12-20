@@ -1,0 +1,21 @@
+/* Traduções para português do Brasil. A chave é o texto em inglês do código. */
+
+/* Menu */
+"Start" = "Iniciar";
+"Pause" = "Pausar";
+"Resume" = "Continuar";
+"Reset" = "Reiniciar";
+"Skip Phase" = "Pular fase";
+"Focus: %lld min" = "Foco: %lld min";
+"Break: %lld min" = "Pausa: %lld min";
+"Open at Login" = "Abrir ao iniciar o Mac";
+"Open at Login (Approve in Settings…)" = "Abrir ao iniciar o Mac (aprovar nos Ajustes…)";
+"Quit" = "Sair";
+
+/* Notificações */
+"Focus complete" = "Foco concluído";
+"Break complete" = "Pausa concluída";
+"Long break complete" = "Pausa longa concluída";
+"Back to focus" = "Bora voltar ao foco";
+"Time for a break: %@" = "Hora da pausa de %@";
+"Time for a long break: %@" = "Hora da pausa longa de %@";

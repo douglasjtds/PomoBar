@@ -185,3 +185,9 @@ Troque a linha "Pomodoros hoje: N" do menu por um resumo da sessão: "Nesta sess
 ```
 Permita escolher duração de foco e pausa por um submenu com opções fixas (ex.: foco 25/50, pausa 5/10), salvando em UserDefaults. Sem janela de preferências.
 ```
+
+### 8e: Idioma do sistema
+
+```
+Faça o idioma do app acompanhar o idioma do macOS: português do Brasil quando o sistema estiver em pt-BR, inglês em qualquer outro (inglês é a base e o fallback). Sem dependências e sem Xcode: arquivos .lproj copiados pelo build-app.sh, Bundle.main, plurais em .stringsdict. Teste os textos nos dois idiomas. Atualize SPEC, ARCHITECTURE e a versão para 1.1.0.
+```

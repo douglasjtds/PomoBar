@@ -115,10 +115,14 @@ final class TimerViewModel: ObservableObject {
         return String(format: "%02d:%02d", total / 60, total % 60)
     }
 
-    /// "Nesta sessão: 3 pomodoros · 1h 15min de foco".
-    nonisolated static func sessionSummary(pomodoros: Int, focusTime: TimeInterval) -> String {
-        let noun = pomodoros == 1 ? "pomodoro" : "pomodoros"
-        return "Nesta sessão: \(pomodoros) \(noun) · \(formatFocusTime(focusTime)) de foco"
+    /// "This session: 3 pomodoros · 1h 15min focused" (ou a tradução do sistema).
+    /// O plural (1 pomodoro / 3 pomodoros) fica no Localizable.stringsdict.
+    nonisolated static func sessionSummary(
+        pomodoros: Int, focusTime: TimeInterval, bundle: Bundle = .main, locale: Locale = .current
+    ) -> String {
+        let time = formatFocusTime(focusTime)
+        return String(localized: "This session: \(pomodoros) pomodoros · \(time) focused",
+                      bundle: bundle, locale: locale)
     }
 
     /// "45 min", "1h", "1h 15min". Abaixo de 1 minuto (só no modo debug curto) mostra segundos.

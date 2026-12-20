@@ -5,6 +5,7 @@
 #   PomoBar.app/Contents/Info.plist      metadados (bundle id, LSUIElement...)
 #   PomoBar.app/Contents/MacOS/PomoBar   o executável
 #   PomoBar.app/Contents/Resources/      AppIcon.icns (gerado por scripts/make-icon.swift)
+#                                        e as traduções (en.lproj, pt-BR.lproj)
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -23,6 +24,8 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/PomoBar"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+# Uma pasta .lproj por idioma; o macOS escolhe a que bate com o idioma do sistema.
+cp -R Resources/*.lproj "$APP/Contents/Resources/"
 
 # Assinatura ad-hoc ("-" = sem certificado). Basta para rodar nesta máquina e
 # dá ao app uma identidade estável para o macOS lembrar a permissão de notificação.
